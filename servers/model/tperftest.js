@@ -57,6 +57,23 @@ const tperftest = {
                                     `) ;
         return(rows) ;
     },     
+
+
+    tperftest_total : async () => {
+        let rows = await mondb.query(` SELECT
+                                            APPID,
+                                            COUNT(PGID) AS PGCNT,
+                                            COUNT(TRCODE) AS TCNT,
+                                            SUM(IF(TRANSSTATUS = 9, 1, 0)) AS TRANS_COMPLETE,
+                                            SUM(IF(TESTSTATUS = 9, 1, 0)) AS TEST_COMPLETE,
+                                            SUM(IF(TRANSSTATUS = 8, 1, 0)) AS TRANS_ERROR,
+                                            SUM(IF(TESTSTATUS = 8, 1, 0)) AS TEST_ERROR
+                                        FROM
+                                            TPROGRESS
+                                        GROUP BY APPID
+                                    `) ;
+        return(rows) ;
+    },     
 }
  
 export default tperftest ;

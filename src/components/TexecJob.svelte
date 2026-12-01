@@ -247,7 +247,7 @@
       </thead>
       <tbody>
         {#await rdata}
-          <p>...waiting</p>
+          <tr><td colspan="9">...waiting</td></tr>
         {:then rows}
           {#each rows as row (row.pkey)}
             {#if qselected == 4 || qselected == row.resultstat}
@@ -288,7 +288,7 @@
             {/if}
           {/each}
         {:catch err}
-          <p style="color: red">{err.message}</p>
+         <tr><td colspan="9">Error: {err.message}</td></tr>
         {/await}
       </tbody>
     </table>
@@ -387,7 +387,7 @@
     max-height: 100%;
     overflow: auto;
   } */
-  .in_value > label,
+ 
   .rlabel {
     margin: 0px 5px;
     font-size: 0.9em;

@@ -19,14 +19,14 @@
     let isLoading = false;
 
     // 필터 상태
-    let selectedProject = "";
+    let selectedProject = "1";
     let selectedJob = "";
     let selectedMessageId = "";
     let filteredMessages = [];
 
     onMount(async () => {
         try {
-            await searchProjects();
+            // await searchProjects();
             await searchJobs();
             await searchMessages();
         } catch (error) {

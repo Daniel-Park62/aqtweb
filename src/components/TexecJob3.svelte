@@ -272,7 +272,7 @@
       </thead>
       <tbody>
         {#await rdata}
-          <p>...waiting</p>
+          <tr><td colspan="9">...waiting</td></tr>
         {:then rows}
           {#each rows as row (row.pkey)}
             {#if qselected == 4 || qselected == row.resultstat}

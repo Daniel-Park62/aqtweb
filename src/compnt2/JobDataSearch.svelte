@@ -13,7 +13,7 @@
     // 프로젝트 선택 데이터
     let projectSelectElement;
     // 검색 필터 (프로젝트 선택)
-    let selectedProject = "";
+    let selectedProject = "1";
 
     // 업무 목록 데이터
     let jobs = [];
@@ -43,7 +43,7 @@
 
     // 컴포넌트 마운트 시 초기 데이터 로드
     onMount(async () => {
-        await searchProjects();
+        // await searchProjects();
         await searchJobs();
 
         loadFlag = true;

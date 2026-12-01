@@ -6,8 +6,13 @@ import tdatatr from '../model/tdatatr.js';
 const router = Router() ;
 
 router.get('/', async function (req, res, next) {
-    const rdata = await tperfcode.find() ;
-    res.json(rdata) ;
+    let rdata = await tperfcode.find();
+    let dash =  await tperfcode.dashboard();
+
+    let result = { data: rdata, dash: dash }; 
+    aqtlog("result:" + JSON.stringify(result));
+    res.json(result);
+
 });
 
 router.get('/perftest_list', async function (req, res, next) {

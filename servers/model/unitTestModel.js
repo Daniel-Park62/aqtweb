@@ -18,17 +18,17 @@ const jobs = {
             conn = await mondb.getConnection();
 
             let query = `
-               select a.APP_ID			as APP_ID
+               select a.appid			as APP_ID
                     , b.APPNM			as APPNM
-                    , a.TC_ID			as TC_ID
-                    , a.TC_NAME			as TC_NAME
-                    , a.TC_GUBUN		as TC_GUBUN
+                    , a.code			as TC_ID
+                    , a.desc1			as TC_NAME
+                    , a.lvl		        as TC_GUBUN
                     , a.TC_WRITER		as TC_WRITER
                     , a.TC_WRTDT		as TC_WRTDT
                     , a.TC_BUSMGR		as TC_BUSMGR
                     , a.TC_ITMGR		as TC_ITMGR
-                    , a.TC_SERVER		as TC_SERVER
-                    , a.TC_PORT			as TC_PORT
+                    , a.thost		    as TC_SERVER
+                    , a.tport			as TC_PORT
                     , a.type			as type
                     , a.endDate			as endDate
                     , a.tdir			as tdir
@@ -41,9 +41,11 @@ const jobs = {
                     , a.fcnt			as fcnt
                     , a.cmpCode			as cmpCode
                     , a.tenv			as tenv
-                from aqt_testcase_tb a
+                    , a.tdate			as tdate
+                    , a.tuser			as tuser
+                from tmaster a
                 join aqt_business_tb b 
-                    on b.app_id = a.app_id  
+                    on b.app_id = a.appid  
                 where 1=1   
             `;
 
@@ -51,12 +53,12 @@ const jobs = {
 
             if (req) {
                 if (req.app_id) {
-                    query += ` AND a.APP_ID = ?`;
+                    query += ` AND a.appid = ?`;
                     params.push(req.app_id);
                 }
             }
 
-            query += ` ORDER BY a.APP_ID, a.TC_ID`;
+            query += ` ORDER BY a.appid, a.code`;
 
             //console.log("--------------------------------------------------------");
             //console.log("getTestCaseList query : " + query);
@@ -177,14 +179,14 @@ const jobs = {
 
             const params = [];
             let query = `
-                SELECT TC_ID as tcode, TC_NAME as name, enddate, '1' as lvl  
-                from aqt_testcase_tb
+                SELECT code as tcode, desc1 as name, endDate, '1' as lvl  
+                from tmaster
                 where 1=1
             `;
 
             if (req) {
                 if (req.app_id) {
-                    query += ` AND APP_ID = ?`;
+                    query += ` AND appid = ?`;
                     params.push(req.app_id);
                 }
             }
@@ -440,6 +442,17 @@ const jobs = {
                 //console.log("--------------------------------------------------------");
 
                 await conn.query(query, params);
+
+                let query2 = `
+                    delete from tmaster where code = ?
+                `;
+
+                //console.log("--------------------------------------------------------");
+                //console.log("deleteMessage query2 : " + query2);
+                //console.log("--------------------------------------------------------");
+
+                await conn.query(query2, params);
+
                 deletedCount++;
             }
 
@@ -882,7 +895,7 @@ const jobs = {
             let query = `
                     select a.APP_ID			        as APP_ID
                         , a.TC_ID			        as TC_ID
-                        , b.TC_NAME			        as TC_NAME
+                        , b.desc1			        as TC_NAME
                         , a.TCDT_ID			        as TCDT_ID
                         , a.SEARCH_ID		        as SEARCH_ID
                         , c.SEARCH01_NM		        as SEARCH01_NM
@@ -907,27 +920,27 @@ const jobs = {
                         , a.dstport  		        as dstport
                         , a.origin                  as origin 
                     from aqt_testcasedata_tb a
-                    join (select APP_ID, TC_ID
-                                , TC_NAME, TC_GUBUN, TC_WRITER, TC_WRTDT
-                                , TC_BUSMGR, TC_ITMGR, TC_SERVER, TC_PORT
-                            from aqt_testcase_tb 
+                    join (select appid, code
+                                , desc1, lvl, TC_WRITER, TC_WRTDT
+                                , TC_BUSMGR, TC_ITMGR, thost, tport
+                            from tmaster 
                             where 1=1
             `;
             if (req) {
                 if (req.app_id) {
-                    query += ` AND APP_ID = ?`;
+                    query += ` AND appid = ?`;
                     params.push(req.app_id);
                 }
                 if (req.tc_id) {
-                    query += ` AND TC_ID = ?`;
+                    query += ` AND code = ?`;
                     params.push(req.tc_id);
                 }
             }
 
             query += `
                         ) b
-                        on a.APP_ID = b.APP_ID 
-                        and a.TC_ID = b.TC_ID
+                        on a.APP_ID = b.appid 
+                        and a.TC_ID = b.code
                     left outer join (select APP_ID, TC_ID
                                 , SEARCH_ID, MSG_ID
                                 , MSGFLD01_ID, SEARCH01_NM
@@ -1630,7 +1643,7 @@ const jobs = {
             let query = `
                 select a.APP_ID				as APP_ID
                     , a.TC_ID				as TC_ID
-                    , b.TC_NAME				as TC_NAME
+                    , b.desc1				as TC_NAME
                     , a.SEARCH_ID			as SEARCH_ID
                     , a.MSG_ID				as MSG_ID
                     , nvl(c.MSG_KR_NM,'')	as MSG_KR_NM
@@ -1648,9 +1661,9 @@ const jobs = {
                     , a.SEARCH04_NM			as SEARCH04_NM
                     , a.SEARCH_CNT 			as SEARCH_CNT
                 from aqt_testcasesearch_tb a
-                join aqt_testcase_tb b
-                    on a.APP_ID = b.APP_ID 
-                    and a.TC_ID = b.TC_ID
+                join tmaster b
+                    on a.APP_ID = b.appid 
+                    and a.TC_ID = b.code
                 left outer join (select APP_ID, MSG_ID, MSG_KR_NM
                                     from aqt_message_tb
                                     where 1=1 

@@ -1,6 +1,6 @@
 <!-- 테스트수행에 따른 프로그램 지정: texecjob 과 taqtprog 를 매핑하는 texecprog 정의 -->
 <script>
-  import { getdataExec, saveExec } from "../model/taqtprog";
+  import { getdataExec, saveExec } from "../reqlib/taqtprog";
 
   let { showModal = $bindable(), pkey = 0 } = $props();
 

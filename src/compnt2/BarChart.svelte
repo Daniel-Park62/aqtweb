@@ -8,7 +8,7 @@
   // 플러그인 등록
   Chart.register(ChartDataLabels);
 
-  let { page } = $props();
+  let { page, selData } = $props();
   let ctx, chartx, chartCanvas;
   let setConfig = false;
 
@@ -17,12 +17,12 @@
     data: {
       datasets: [
         {
-          label: "대상", // 첫 번째 데이터셋 (index 0)
+          label: "대상", 
           backgroundColor: ["#4427ee"], // 색상
           borderRadius: 10,
         },
         {
-          label: "이행", // 두 번째 데이터셋 (index 1 -> 완료)
+          label: "이행", 
           backgroundColor: ["#ff6384"],
           borderRadius: 10,
         },
@@ -56,31 +56,26 @@
       plugins: {
         datalabels: {
           color: ["white"], // 텍스트 색상
-          font: { size: 14 }, // 퍼센트가 추가되므로 가독성을 위해 사이즈를 살짝 조절(기존 18)
+          font: { size: 14 },
           formatter: function (v, context) {
-            let num = parseFloat(v); // 안전하게 숫자로 변환
+            let num = parseFloat(v);
 
             if (isNaN(num) || num === 0) {
               return "";
             }
 
-            // 현재 그리고 있는 데이터셋이 '완료(이행)' 데이터셋(index: 1)인 경우
             if (context.datasetIndex === 1) {
-              // 같은 인덱스의 '대상' 데이터셋 값 가져오기
               const targetDataset = context.chart.data.datasets[0];
               const targetValue = parseFloat(targetDataset.data[context.dataIndex]);
 
               if (!isNaN(targetValue) && targetValue > 0) {
-                // 퍼센트 계산 (소수점 첫째 자리까지 표시)
                 const percentage = ((num / targetValue) * 100).toFixed(1);
                 return `${num.toLocaleString()}\n(${percentage}%)`;
               }
             }
 
-            // 기본 '대상' 및 '오류' 데이터셋은 숫자만 표시
             return num.toLocaleString();
           },
-          // 건수와 퍼센트를 줄바꿈(\n) 표시하기 위해 텍스트 정렬 설정
           textAlign: "center", 
         },
         title: {
@@ -98,22 +93,7 @@
     },
   };
 
-  export async function parentCall() {
-    const rdata = await getData();
-    chartDraw(rdata);
-  }
-
-  async function getData() {
-    let service = "";
-
-    if (page === "T") service = "/dashboard2/perftest_list";
-    else if (page === "S") service = "/dashboard2/perftest_list2";
-
-    const res = await fetch($rooturl + service);
-
-    if (res.ok) return await res.json();
-    else throw new Error(res.statusText);
-  }
+  
 
   function setChartConfig(rdata) {
     if (setConfig) return;
@@ -122,12 +102,13 @@
       config.data.datasets[1].label = "완료";
 
       if (config.data.datasets.length == 2) {
-        config.data.datasets.push({
-          label: "오류", // 두 번째 데이터셋
-          backgroundColor: ["#b604ce"],
-          borderRadius: 10,
-        });
-      }
+          config.data.datasets.push({
+            label: "오류", // 두 번째 데이터셋
+            backgroundColor: ["#b604ce"],
+            borderRadius: 10,
+          });
+          
+        }
 
       config.options.scales.x.stacked = true;
       config.options.scales.y.stacked = true;
@@ -135,6 +116,8 @@
       config.data.datasets[0].stack = "group1";
       config.data.datasets[1].stack = "group2";
       config.data.datasets[2].stack = "group2";
+      //config.data.datasets[3].stack = "group2";
+
       config.data.datasets[2].color = "black";
 
       config.options.plugins.title.text = "업무별 테스트 진행 현황";
@@ -142,12 +125,13 @@
       config.data.datasets[1].label = "완료";
 
       if (config.data.datasets.length == 2) {
-        config.data.datasets.push({
-          label: "오류", // 두 번째 데이터셋
-          backgroundColor: ["#b604ce"],
-          borderRadius: 10,
-        });
-      }
+          config.data.datasets.push({
+            label: "오류", // 두 번째 데이터셋
+            backgroundColor: ["#b604ce"],
+            borderRadius: 10,
+          });
+          
+        }
 
       config.options.scales.x.stacked = true;
       config.options.scales.y.stacked = true;
@@ -155,6 +139,7 @@
       config.data.datasets[0].stack = "group1";
       config.data.datasets[1].stack = "group2";
       config.data.datasets[2].stack = "group2";
+      //config.data.datasets[3].stack = "group2";
 
       config.data.datasets[2].color = "black";
       
@@ -166,26 +151,45 @@
   function chartDraw(rdata) {
     setChartConfig(rdata);
 
-    if (page === "S" || page === "T") {
-      let apnms = [];
-      let tcnts = [];
-      let scnts = [];
-      let nocnts = [];
-      let totCnt = 0;
+    
+      
+      let APPID = [];
+      let TEST_TOT = [];
+      let TEST_COMPLETE = [];
+      let TEST_ERROR = [];
+      let TEST_DELAY = [];
+      let TRANS_TOT = [];
+      let TRANS_COMPLETE = [];
+      let TRANS_ERROR = [];
+      let TRANS_DELAY = [];
 
-      rdata.forEach((element) => {
-        apnms.push(element.apnm);
-        tcnts.push(element.tcnt);
-        scnts.push(element.scnt);
-        nocnts.push(element.nocnt);
-        totCnt += element.tcnt;
+      rdata.dash.forEach((element) => {
+        APPID.push(element.APPID);
+        TEST_TOT.push(element.TEST_TOT);
+        TEST_COMPLETE.push(element.TEST_COMPLETE);
+        TEST_ERROR.push(element.TEST_ERROR);
+        TEST_DELAY.push((element.TEST_TOT - element.TEST_COMPLETE - element.TEST_ERROR));
+
+        TRANS_TOT.push(element.TRANS_TOT);
+        TRANS_COMPLETE.push(element.TRANS_COMPLETE);
+        TRANS_ERROR.push(element.TRANS_ERROR);
+        TRANS_DELAY.push((element.TRANS_TOT - element.TRANS_COMPLETE - element.TRANS_ERROR));
+       
       });
 
-      config.data.labels = apnms;
-      config.data.datasets[0].data = tcnts;
-      config.data.datasets[1].data = scnts;
-      config.data.datasets[2].data = nocnts;
-    }
+      config.data.labels = APPID;
+      if (page === "T") {
+        config.data.datasets[0].data = TRANS_TOT;
+        config.data.datasets[1].data = TRANS_COMPLETE;
+        config.data.datasets[2].data = TRANS_ERROR;
+        //config.data.datasets[3].data = TRANS_DELAY;
+      } else {  
+        config.data.datasets[0].data = TEST_TOT;
+        config.data.datasets[1].data = TEST_COMPLETE;
+        config.data.datasets[2].data = TEST_ERROR;
+        //config.data.datasets[3].data = TEST_DELAY;
+      }
+    
 
     chartx.update();
   }
@@ -193,8 +197,7 @@
   onMount(async () => {
     ctx = chartCanvas.getContext("2d");
     chartx = new Chart(ctx, config);
-    const rdata = await getData();
-    chartDraw(rdata);
+    chartDraw(selData);
   });
 </script>
 

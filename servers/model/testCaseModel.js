@@ -18,21 +18,20 @@ const jobs = {
             conn = await mondb.getConnection();
 
             let query = `
-               select a.APP_ID			as APP_ID
+               select a.appid			as APP_ID
                     , b.APPNM			as APPNM
-                    , a.TC_ID			as TC_ID
-                    , a.TC_NAME			as TC_NAME
-                    , a.TC_GUBUN		as TC_GUBUN
+                    , a.code			as TC_ID
+                    , a.desc1			as TC_NAME
+                    , a.lvl		        as TC_GUBUN
                     , a.TC_WRITER		as TC_WRITER
                     , a.TC_WRTDT		as TC_WRTDT
                     , a.TC_BUSMGR		as TC_BUSMGR
                     , a.TC_ITMGR		as TC_ITMGR
-                    , a.TC_SERVER		as TC_SERVER
-                    , a.TC_PORT			as TC_PORT
+                    , a.thost		    as TC_SERVER
+                    , a.tport			as TC_PORT
                     , a.type			as type
                     , a.endDate			as endDate
                     , a.tdir			as tdir
-                    , a.encval			as encval
                     , a.pro				as pro
                     , a.svc_cnt			as svc_cnt
                     , a.fsvc_cnt		as fsvc_cnt
@@ -41,9 +40,11 @@ const jobs = {
                     , a.fcnt			as fcnt
                     , a.cmpCode			as cmpCode
                     , a.tenv			as tenv
-                from aqt_testcase_tb a
+                    , a.tdate			as tdate
+                    , a.tuser			as tuser
+                from tmaster a
                 join aqt_business_tb b 
-                    on b.app_id = a.app_id  
+                    on b.app_id = a.appid  
                 where 1=1   
             `;
 
@@ -51,19 +52,19 @@ const jobs = {
 
             if (req) {
                 if (req.app_id) {
-                    query += ` AND a.APP_ID = ?`;
+                    query += ` AND a.appid = ?`;
                     params.push(req.app_id);
                 }
             }
 
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (a.TC_NAME LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.TC_SERVER LIKE ? OR a.TC_PORT LIKE ?)`;
+                query += ` AND (a.desc1 LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.thost LIKE ? OR a.tport LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
                 params.push(keyword, keyword, keyword, keyword, keyword, keyword);
             }
             // 순서 정렬
-            query += ` ORDER BY a.APP_ID, a.TC_ID`;
+            query += ` ORDER BY a.appid, a.code`;
 
             //console.log("--------------------------------------------------------");
             //console.log("getTestCaseList query : " + query);
@@ -87,28 +88,16 @@ const jobs = {
         const inputList = Array.isArray(param) ? param : [param];
         let savedCount = 0;
         let conn;
+        let m_sgb = 1;
 
         try {
             conn = await mondb.getConnection();
             await conn.beginTransaction();
 
             for (const item of inputList) {
-                /*
-                    // TC_ID 채번 (없거나 New인 경우)
-                    if (!item.TC_ID || item.status === 'N') {
-                        const rows = await conn.query(`
-                                SELECT LPAD(IFNULL(MAX(CAST(SUBSTRING(TC_ID, 4) AS UNSIGNED)), 0) + 1, 11, '0') AS NEXT_SEQ 
-                                FROM aqt_testcase_tb 
-                                WHEREAPP_ID = ? 
-                            `, [item.APP_ID]
-                        );
-                        
-                        item.TC_ID = 'TCE' + rows[0].NEXT_SEQ;
-                    }
-                */
                 //console.log("--------------------------------------------------------");
-                //console.log("item.APP_ID : " + item.APP_ID);
                 //console.log("item.TC_ID : " + item.TC_ID);
+                //console.log("item.APP_ID : " + item.APP_ID);
                 //console.log("item.TC_NAME : " + item.TC_NAME);
                 //console.log("item.TC_GUBUN : " + item.TC_GUBUN);
                 //console.log("item.TC_WRITER : " + item.TC_WRITER);
@@ -117,11 +106,22 @@ const jobs = {
                 //console.log("item.TC_ITMGR : " + item.TC_ITMGR);
                 //console.log("item.TC_SERVER : " + item.TC_SERVER);
                 //console.log("item.TC_PORT : " + item.TC_PORT);
-                //console.log("item.status : "+ item.status);
+                //console.log("item.type : " + item.type);
+                //console.log("item.endDate : " + item.endDate);
+                //console.log("item.tdir : " + item.tdir);
+                //console.log("item.pro : " + item.pro);
+                //console.log("item.svc_cnt : " + item.svc_cnt);
+                //console.log("item.fsvc_cnt : " + item.fsvc_cnt);
+                //console.log("item.data_cnt : " + item.data_cnt);
+                //console.log("item.scnt : " + item.scnt);
+                //console.log("item.fcnt : " + item.fcnt);
+                //console.log("item.cmpCode : " + item.cmpCode);
+                //console.log("item.tenv : " + item.tenv);
+                //console.log("item.tdate : " + item.tdate);
+                //console.log("item.tuser : " + item.tuser);
+                //console.log("m_sgb : " + m_sgb);                
                 //console.log("--------------------------------------------------------");
 
-                // MERGE Query (INSERT ... ON DUPLICATE KEY UPDATE)
-                // PKEY가 있으면 Update (Duplicate Key), 없으면 Insert (Auto Increment)
                 const query = `
                     INSERT INTO aqt_testcase_tb (
                         TC_ID, APP_ID, TC_NAME, TC_GUBUN
@@ -159,7 +159,6 @@ const jobs = {
                         fcnt = VALUES(fcnt),
                         cmpCode = VALUES(cmpCode),
                         tenv = VALUES(tenv)
-
                 `;
 
                 const params = [
@@ -174,7 +173,7 @@ const jobs = {
                     item.TC_SERVER,
                     item.TC_PORT,
                     item.type,
-                    item.endDate || new Date(), ,
+                    item.endDate || new Date(),
                     item.tdir,
                     item.encval,
                     item.pro,
@@ -184,7 +183,7 @@ const jobs = {
                     item.scnt || 0,
                     item.fcnt || 0,
                     item.cmpCode,
-                    item.tenv,
+                    item.tenv
                 ];
 
                 //console.log("--------------------------------------------------------");
@@ -192,6 +191,81 @@ const jobs = {
                 //console.log("--------------------------------------------------------");
 
                 await conn.query(query, params);
+
+                const query2 = `
+                    INSERT INTO tmaster (
+                        code, appid, desc1, lvl
+                      , TC_WRITER, TC_WRTDT, TC_BUSMGR, TC_ITMGR, thost, tport
+                      , type, endDate, tdir
+                      , pro, svc_cnt, fsvc_cnt, data_cnt
+                      , scnt, fcnt, cmpCode, tenv
+                      , tdate, tuser, sgb
+                    ) VALUES (
+                          ?, ?, ?, ?
+                        , ?, ?, ?, ?, ?, ?
+                        , ?, ?, ?
+                        , ?, ?, ?, ?
+                        , ?, ?, ?, ?
+                        , ?, ?, ?
+                    ) ON DUPLICATE KEY UPDATE
+                        appid = VALUES(appid),
+                        desc1 = VALUES(desc1),
+                        lvl = VALUES(lvl),
+                        TC_WRITER = VALUES(TC_WRITER),
+                        TC_WRTDT = VALUES(TC_WRTDT),
+                        TC_BUSMGR = VALUES(TC_BUSMGR),
+                        TC_ITMGR = VALUES(TC_ITMGR),
+                        thost = VALUES(thost),
+                        tport = VALUES(tport),
+                        type = VALUES(type),
+                        endDate = VALUES(endDate),
+                        tdir = VALUES(tdir),
+                        pro = VALUES(pro),
+                        svc_cnt = VALUES(svc_cnt),
+                        fsvc_cnt = VALUES(fsvc_cnt),
+                        data_cnt = VALUES(data_cnt),
+                        scnt = VALUES(scnt),
+                        fcnt = VALUES(fcnt),
+                        cmpCode = VALUES(cmpCode),
+                        tenv = VALUES(tenv),
+                        tdate = VALUES(tdate),
+                        tuser = VALUES(tuser),
+                        sgb = VALUES(sgb)
+                `;
+
+                const params2 = [
+                    item.TC_ID || null,
+                    item.APP_ID,
+                    item.TC_NAME,
+                    item.TC_GUBUN,
+                    item.TC_WRITER,
+                    item.TC_WRTDT || new Date(),
+                    item.TC_BUSMGR,
+                    item.TC_ITMGR,
+                    item.TC_SERVER,
+                    item.TC_PORT,
+                    item.type,
+                    item.endDate || new Date(), 
+                    item.tdir,
+                    item.pro,
+                    item.svc_cnt || 0,
+                    item.fsvc_cnt || 0,
+                    item.data_cnt || 0,
+                    item.scnt || 0,
+                    item.fcnt || 0,
+                    item.cmpCode,
+                    item.tenv,
+                    item.tdate || new Date(), 
+                    item.tuser,
+                    m_sgb
+                ];
+
+                //console.log("--------------------------------------------------------");
+                //console.log("saveMessage query2 : " + query2);
+                //console.log("--------------------------------------------------------");
+
+                await conn.query(query2, params2);  
+
                 savedCount++;
             }
 
@@ -237,6 +311,17 @@ const jobs = {
                 //console.log("--------------------------------------------------------");
 
                 await conn.query(query, params);
+
+                let query2 = `
+                    delete from tmaster where code = ?
+                `;
+
+                //console.log("--------------------------------------------------------");
+                //console.log("deleteMessage query : " + query);
+                //console.log("--------------------------------------------------------");
+
+                await conn.query(query2, params);
+
                 deletedCount++;
             }
 
@@ -679,7 +764,7 @@ const jobs = {
             let query = `
                     select a.APP_ID			        as APP_ID
                         , a.TC_ID			        as TC_ID
-                        , b.TC_NAME			        as TC_NAME
+                        , b.desc1			        as TC_NAME
                         , a.TCDT_ID			        as TCDT_ID
                         , a.SEARCH_ID		        as SEARCH_ID
                         , c.SEARCH01_NM		        as SEARCH01_NM
@@ -704,27 +789,27 @@ const jobs = {
                         , a.dstport  		        as dstport
                         , a.origin                  as origin 
                     from aqt_testcasedata_tb a
-                    join (select APP_ID, TC_ID
-                                , TC_NAME, TC_GUBUN, TC_WRITER, TC_WRTDT
-                                , TC_BUSMGR, TC_ITMGR, TC_SERVER, TC_PORT
-                            from aqt_testcase_tb 
+                    join (select appid, code
+                                , desc1, lvl, TC_WRITER, TC_WRTDT
+                                , TC_BUSMGR, TC_ITMGR, thost, tport
+                            from tmaster 
                             where 1=1
             `;
             if (req) {
                 if (req.app_id) {
-                    query += ` AND APP_ID = ?`;
+                    query += ` AND appid = ?`;
                     params.push(req.app_id);
                 }
                 if (req.tc_id) {
-                    query += ` AND TC_ID = ?`;
+                    query += ` AND code = ?`;
                     params.push(req.tc_id);
                 }
             }
 
             query += `
                         ) b
-                        on a.APP_ID = b.APP_ID 
-                        and a.TC_ID = b.TC_ID
+                        on a.APP_ID = b.appid 
+                        and a.TC_ID = b.code
                     left outer join (select APP_ID, TC_ID
                                 , SEARCH_ID, MSG_ID
                                 , MSGFLD01_ID, SEARCH01_NM
@@ -1427,7 +1512,7 @@ const jobs = {
             let query = `
                 select a.APP_ID				as APP_ID
                     , a.TC_ID				as TC_ID
-                    , b.TC_NAME				as TC_NAME
+                    , b.desc1				as TC_NAME
                     , a.SEARCH_ID			as SEARCH_ID
                     , a.MSG_ID				as MSG_ID
                     , nvl(c.MSG_KR_NM,'')	as MSG_KR_NM
@@ -1445,9 +1530,9 @@ const jobs = {
                     , a.SEARCH04_NM			as SEARCH04_NM
                     , a.SEARCH_CNT 			as SEARCH_CNT
                 from aqt_testcasesearch_tb a
-                join aqt_testcase_tb b
-                    on a.APP_ID = b.APP_ID 
-                    and a.TC_ID = b.TC_ID
+                join tmaster b
+                    on a.APP_ID = b.appid 
+                    and a.TC_ID = b.code
                 left outer join (select APP_ID, MSG_ID, MSG_KR_NM
                                     from aqt_message_tb
                                     where 1=1 

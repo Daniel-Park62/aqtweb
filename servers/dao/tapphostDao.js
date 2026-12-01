@@ -2,12 +2,12 @@ import aqtdb from '../db/dbconn.js';
 
 const tapphostDao = {
   appList : async () => {
-    return await aqtdb.query({ rowsAsArray: true , sql: "select appid,appnm,manager from tapplication "
+    return await aqtdb.query({ rowsAsArray: true , sql: "select appid,appnm,manager,hostip,hostport from tapplication "
     });
   },
   appSave : async (parms) => {
       const qstr = `REPLACE INTO tapplication 
-	               (appid,appnm,manager) VALUES (?, ?, ?) ` ;
+	               (appid,appnm,manager,hostip,hostport) VALUES (?, ?, ?, ?, ?) ` ;
       return await aqtdb.batch(qstr, parms ) ;
   },
   hostUpdate : async(parms) => {

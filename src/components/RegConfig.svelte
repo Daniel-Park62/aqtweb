@@ -1,6 +1,6 @@
 <script>
   import { onMount } from "svelte";
-  import * as tconfig from "../model/tconfig"
+  import * as tconfig from "../reqlib/tconfig"
   
   let curRow = $state({});
 
@@ -45,12 +45,6 @@
 </main>
 
 <style>
-  .main {
-    max-height: 100%;
-    overflow: auto;
-    border: 1px solid silver;
-    box-shadow: 0px 0px 5px #888;
-  }
 
   .items {
     display: grid;

@@ -180,7 +180,7 @@
     </thead>
     <tbody bind:this={tblbody}>
       {#await rdata}
-        <p>...waiting</p>
+        <tr><td colspan="8">...waiting</td></tr>
       {:then rows}
         {#each rows as row, ix}
           <tr tabindex="0" >
@@ -211,7 +211,7 @@
           </tr>
         {/each}
       {:catch err}
-        <p style="color: red">{err.message}</p>
+        <tr><td class="text-red-500">Error: {err.message}</td></tr>
       {/await}
     </tbody>
   </table>

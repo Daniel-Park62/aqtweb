@@ -5,8 +5,22 @@
     import { rooturl } from "../aqtstore";
     import { read, utils, writeFile } from "xlsx";
     import { getAppid, aqtConfig } from "../lib/Common.svelte";
-
+    import ParamInput from "../lib/ParamInput.svelte";
     let loadFlag = false; //화면 로드 구분
+    
+    /*
+    let title=$state("헤더");
+    let params = $state([]) ;
+    let showParam = $state(false);
+    */
+    let title = "헤더";
+    let params = [];
+    let showParam = false;
+    
+    let pid = 0;
+    let pIndex = 0;
+
+
     // 프로젝트 목록
     let projects = [];
     let projectSelectElement;
@@ -118,7 +132,10 @@
         let dstport_val = 0;
         let origin_val = "";
         let svccnt = 0;
-
+        
+        
+        
+    
         commList.forEach((f, index) => {
             if (svccnt == 0) {
                 SVCURI = f.FIXED_VAL.padEnd(f.FLD_LEN, " ");
@@ -282,6 +299,42 @@
         }
     }
 
+    function applyqstr() {
+        let pdata = "";
+        let gubun = "";
+        if (title === "파라미터") { 
+            gubun = "params";
+            const pp = new URLSearchParams(params) ;
+            commList[pIndex].FIXED_VAL = pp.toString() ;
+            pdata = pp.toString() ;
+        } else {
+            gubun = "headers";
+            pdata = params.map(([k,v]) => `${k}:${v}`).join("\r\n") ;
+            commList[pIndex].FIXED_VAL = pdata ;
+        }  
+        commList[pIndex].gubun = gubun ;
+        
+        fetch("jobs/field/updateData", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(commList[pIndex]),
+            }
+        ).then(async (res) => {
+            let rmsg = await res.json();
+            alert('수정 완료 하였습니다.');
+         showParam = false;
+         await searchData(selectedMessage);
+         await jobDataSelect(selectedMessage);
+      })
+      .catch((err) => {
+        alert("error:" + err.message);
+      });
+
+  }
+
+
+
+
     // 상단 좌측 전문 조회
     async function searchMess(msg) {
         messages = [];
@@ -366,7 +419,6 @@
             dataList = [];
         }
     }
-
     // 상단 우측 데이터 선택 (필드 목록 + 입력자료 조회)
     async function jobDataSelect(row) {
         searchFieldKeyword = "";
@@ -658,6 +710,7 @@
         fieldList = fieldList.map((f) => ({ ...f, isChecked: checked }));
     }
 </script>
+<ParamInput bind:showModal={showParam} bind:items={params} title={title} pkey={pid} onApply={applyqstr} />
 
 <div
     class="container mx-auto p-4 lg:p-8 bg-gray-50 flex flex-col h-[calc(100vh-4.8rem)] gap-4"
@@ -1286,6 +1339,36 @@
                                                 >
                                             </select>
                                         </td>
+                                    {:else if comm.FLD_EN_NM === "Header"}
+                                        <td
+                                            class="text-left"
+                                            contenteditable="true"
+                                            bind:textContent={comm.FIXED_VAL}
+                                            on:dblclick={() => {
+                                                pid = comm.MSGDT_ID;
+                                                params = comm.FIXED_VAL.split("\n").filter(l => l.includes(':')).map( l => l.trim().match(/(.*?):(.*)/).slice(1,3) ) || [] ;
+                                                showParam = true;
+                                                pIndex = i;
+                                                title = "헤더";
+                                                    
+                                            }}
+                                        >
+                                        </td>
+                                    {:else if comm.FLD_EN_NM?.includes("Paramter")}
+                                        <td
+                                            class="text-left"
+                                            contenteditable="true"
+                                            bind:textContent={comm.FIXED_VAL}
+                                            on:dblclick={() => {
+                                                pid = comm.MSGDT_ID;
+                                                params = Array.from(new URLSearchParams(comm.FIXED_VAL).entries()) ;
+                                                showParam = true;
+                                                pIndex = i;
+                                                title = "파라미터";
+                                                    
+                                            }}
+                                        >
+                                        </td>    
                                     {:else}
                                         <td
                                             class="text-left"

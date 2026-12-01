@@ -204,10 +204,10 @@ const jobs = {
             const params = [];
 
             let query = `
-                select a.APP_ID			as APP_ID
+                select a.appid			as APP_ID
                     , b.APPNM			as APPNM
-                    , a.TC_ID			as TC_ID
-                    , a.TC_NAME			as TC_NAME
+                    , a.code			as TC_ID
+                    , a.desc1			as TC_NAME
                     , 0                 as SITC_ORD
             `;
 
@@ -219,34 +219,34 @@ const jobs = {
             }
 
             query += `
-                    , a.TC_GUBUN		as TC_GUBUN
+                    , a.lvl     		as TC_GUBUN
                     , a.TC_WRITER		as TC_WRITER
                     , a.TC_WRTDT		as TC_WRTDT
                     , a.TC_BUSMGR		as TC_BUSMGR
                     , a.TC_ITMGR		as TC_ITMGR
-                    , a.TC_SERVER		as TC_SERVER
-                    , a.TC_PORT			as TC_PORT
-                from aqt_testcase_tb a
+                    , a.thost		    as TC_SERVER
+                    , a.tport			as TC_PORT
+                from tmaster a
                 join aqt_business_tb b 
-                    on b.app_id = a.app_id  
+                    on b.app_id = a.appid  
                 where 1=1            
             `;
 
             if (req) {
                 if (req.app_id) {
-                    query += ` AND a.APP_ID = ?`;
+                    query += ` AND a.appid = ?`;
                     params.push(req.app_id);
                 }
             }
 
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (a.TC_NAME LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.TC_SERVER LIKE ? OR a.TC_PORT LIKE ? or case a.TC_GUBUN when '0' then '단위테스트' when '1' then '통합테스트' when '3' then '성능테스트' else '기타' end LIKE ?)`;
+                query += ` AND (a.desc1 LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.thost LIKE ? OR a.tport LIKE ? or case a.lvl when '0' then 'ORIGIN' when '1' then '단위테스트' when '2' then '통합테스트' when '3' then '정합성' else '기타' end LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
                 params.push(keyword, keyword, keyword,keyword, keyword, keyword, keyword);
             }
             // 순서 정렬
-            query += ` ORDER BY a.TC_ID ASC`;
+            query += ` ORDER BY a.code ASC`;
 
             //console.log("########################################################");
             //console.log("getTestCaseList query : " + query);
@@ -1362,10 +1362,10 @@ const jobs = {
                         , a.origin              as origin
                         , a.METHOD              as METHOD
                     from aqt_testcasedata_tb a
-                    join (select APP_ID,TC_ID,TC_NAME
-                            from aqt_testcase_tb
+                    join (select appid as APP_ID,code as TC_ID,desc1 as TC_NAME
+                            from tmaster
                             WHERE 1=1
-                            and TC_ID = ?
+                            and code = ?
                         ) b
                         on a.APP_ID = b.APP_ID 
                         and a.TC_ID = b.TC_ID 
@@ -1526,14 +1526,14 @@ const jobs = {
                         , a.SITC_EDDT		as SITC_EDDT		
                         , a.SITC_DURTM		as SITC_DURTM		
                         , a.SITC_RESULT		as SITC_RESULT 		
-                        , c.TC_NAME			as TC_NAME			
-                        , c.TC_GUBUN		as TC_GUBUN			
+                        , c.desc1			as TC_NAME			
+                        , c.lvl		        as TC_GUBUN			
                         , c.TC_WRITER		as TC_WRITER		
                         , c.TC_WRTDT		as TC_WRTDT			
                         , c.TC_BUSMGR		as TC_BUSMGR		
                         , c.TC_ITMGR		as TC_ITMGR			
-                        , c.TC_SERVER		as TC_SERVER		
-                        , c.TC_PORT			as TC_PORT			
+                        , c.thost		    as TC_SERVER		
+                        , c.tport			as TC_PORT			
                     from aqt_scenariotestcase_tb a
                     join (select SIO_ID,SIO_NM
                                 ,SIO_OWNER,SIO_ACTOR,SIO_REQID
@@ -1549,15 +1549,15 @@ const jobs = {
 
             query += ` 	 ) b
                         on a.SIO_ID = b.SIO_ID 
-                    left outer join (select APP_ID,TC_ID
-                                ,TC_NAME,TC_GUBUN,TC_WRITER,TC_WRTDT
-                                ,TC_BUSMGR,TC_ITMGR,TC_SERVER,TC_PORT
-                            from aqt_testcase_tb
+                    left outer join (select appid,code
+                                ,desc1,lvl,TC_WRITER,TC_WRTDT
+                                ,TC_BUSMGR,TC_ITMGR,thost,tport
+                            from tmaster
                             where 1=1
             `;
 
             query += ` 	 	) c
-                            on a.TC_ID = c.TC_ID
+                            on a.TC_ID = c.code
                         where 1=1
             `;
 
@@ -1568,7 +1568,7 @@ const jobs = {
             
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (c.TC_NAME LIKE ? OR case c.TC_GUBUN when '0' then '단위테스트' when '1' then '통합테스트' when '2' then '성능테스트' else '기타' end LIKE ? OR c.TC_WRITER LIKE ? OR c.TC_BUSMGR LIKE ? OR c.TC_ITMGR LIKE ? OR c.TC_SERVER LIKE ? OR c.TC_PORT LIKE ? OR a.SITC_ORD LIKE ? OR a.SITC_STDT LIKE ? OR a.SITC_EDDT LIKE ? OR a.SITC_DURTM LIKE ? OR case a.SITC_RESULT when '1' then '정상' else '실패' end LIKE ?)`;
+                query += ` AND (c.desc1 LIKE ? OR case c.lvl when '0' then 'ORIGIN' when '1' then '단위테스트' when '2' then '통합테스트' when '3' then '정합성' else '기타' end LIKE ? OR c.TC_WRITER LIKE ? OR c.TC_BUSMGR LIKE ? OR c.TC_ITMGR LIKE ? OR c.thost LIKE ? OR c.tport LIKE ? OR a.SITC_ORD LIKE ? OR a.SITC_STDT LIKE ? OR a.SITC_EDDT LIKE ? OR a.SITC_DURTM LIKE ? OR case a.SITC_RESULT when '1' then '정상' else '실패' end LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
                 params.push(keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword);
             }

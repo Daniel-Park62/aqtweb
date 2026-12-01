@@ -1,7 +1,7 @@
 <!-- 테스트 사용자 프로그램 등록 -->
 <script>
   import { onMount, tick } from "svelte";
-  import * as tprog from "../model/taqtprog";
+  import * as tprog from "../reqlib/taqtprog";
   import Modal from "../lib/Modal2.svelte";
   const pgbm = { 1:"테스트전",2:"요청전",3:"응답후",4:"테스트후" } ;
   let rcnt = $state(0);

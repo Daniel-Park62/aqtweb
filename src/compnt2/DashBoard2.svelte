@@ -27,7 +27,7 @@
 </script>
 
 <div class="mx-auto p-3 w-10/12 h-5/6">
-  <div class="flex flex-col max-h-svh p-8">
+  <div class="flex flex-col max-h-svh p-3">
     {#if rdata}
       <div class=" bg-gray-700 rounded-lg">
         <div class="flex w-full items-center h-8 rounded-lg">
@@ -35,11 +35,11 @@
         <div class="flex justify-between w-full p-3 rounded-lg">
           <div class="flex bg-gray-800 px-12 rounded-lg w-1/2 mx-1 justify-center">
             <div class="size-[320px]">
-              <PieChart page={"T"} selData={rdata[0]} title=전환></PieChart>
+              <PieChart page={"T"} selData={rdata} title=전환></PieChart>
             </div>
           </div>
           <div class="flex bg-gray-800 px-12 rounded-lg w-1/2 mx-1 justify-center">
-            <BarChart page={"T"}></BarChart>
+            <BarChart page={"T"} selData={rdata} ></BarChart>
           </div>
         </div>
       </div>
@@ -49,11 +49,11 @@
         <div class="flex justify-between w-full p-3">
           <div class="flex bg-gray-800 px-12 rounded-lg w-1/2 mx-1 justify-center">
             <div class="size-[320px]">
-              <PieChart page={"S"} selData={rdata[0]} title=테스트></PieChart>
+              <PieChart page={"S"} selData={rdata} title=테스트></PieChart>
             </div>
           </div>
           <div class="flex bg-gray-800 px-12 rounded-lg w-1/2 mx-1 justify-center">
-            <BarChart page={"S"}></BarChart>
+            <BarChart page={"S"} selData={rdata} ></BarChart>
           </div>
         </div>
       </div>

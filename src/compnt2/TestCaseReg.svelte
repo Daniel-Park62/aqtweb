@@ -77,7 +77,6 @@
     //////////////////////////////////////////////////////////////////////////////////////////////
     // 컴포넌트 마운트 시 초기 데이터 로드
     onMount(async () => {
-        await searchProjects();
         await searchJobs();
 
         loadFlag = true;
@@ -294,18 +293,17 @@
             APP_ID: selectedJob,
             TC_ID: "",
             TC_NAME: "",
-            TC_GUBUN: "",
+            TC_GUBUN: "1",
             TC_WRITER: "",
             TC_WRTDT: "",
             TC_BUSMGR: "",
             TC_ITMGR: "",
             TC_SERVER: "",
             TC_PORT: "",
-            type: "",
+            type: "0",
             endDate: "",
             tdir: "",
-            encval: "",
-            pro: "",
+            pro: "0",
             svc_cnt: 0,
             fsvc_cnt: 0,
             data_cnt: 0,
@@ -365,9 +363,7 @@
 
         messages.forEach((m, index) => {
             if (m.isChecked) {
-                const hasJob = jobs.some((j) => j.APP_ID == m.APP_ID);
-
-                if (!m.APP_ID || !hasJob || !m.TC_ID) {
+                if (!m.APP_ID || !m.TC_ID) {
                     errorRows.push(index + 1); // 1-based index
                 }
             }
@@ -438,7 +434,6 @@
                 type: row["type"] || "",
                 endDate: row["테스트종료일"] || "",
                 tdir: row["tdir"] || "",
-                encval: row["encval"] || "",
                 pro: row["pro"] || "",
                 svc_cnt: row["svc_cnt"] || 0,
                 fsvc_cnt: row["fsvc_cnt"] || 0,
@@ -479,7 +474,6 @@
                 type: msg.type,
                 테스트종료일: msg.endDate,
                 tdir: msg.tdir,
-                encval: msg.encval,
                 pro: msg.pro,
                 svc_cnt: msg.svc_cnt || 0,
                 fsvc_cnt: msg.fsvc_cnt || 0,
@@ -869,9 +863,7 @@
 
         dataList.forEach((m, index) => {
             if (m.isChecked) {
-                const hasJob = jobs.some((j) => j.APP_ID == m.APP_ID);
-
-                if (!m.APP_ID || !hasJob) {
+                if (!m.APP_ID) {
                     errorRows.push(index + 1); // 1-based index
                 }
             }
@@ -1270,49 +1262,55 @@
                         <th
                             class="text-center"
                             style="width: 80px; min-width: 80px;"
-                            >테스트종료일</th
+                            >테스트시작일</th
                         >
                         <th
                             class="text-center"
+                            style="width: 80px; min-width: 80px;"
+                            >테스트종료일</th
+                        >
+                        <th
+                            class="text-center hidden"
                             style="width: 80px; min-width: 80px;">tdir</th
                         >
                         <th
                             class="text-center"
-                            style="width: 80px; min-width: 80px;">encval</th
+                            style="width: 80px; min-width: 80px;">프로토콜</th
                         >
                         <th
                             class="text-center"
-                            style="width: 80px; min-width: 80px;">pro</th
+                            style="width: 80px; min-width: 80px;">서비스건수</th
                         >
                         <th
-                            class="text-center"
-                            style="width: 80px; min-width: 80px;">svc_cnt</th
-                        >
-                        <th
-                            class="text-center"
+                            class="text-center hidden"
                             style="width: 80px; min-width: 80px;">fsvc_cnt</th
                         >
                         <th
                             class="text-center"
-                            style="width: 80px; min-width: 80px;">data_cnt</th
+                            style="width: 80px; min-width: 80px;">데이터건수</th
                         >
                         <th
-                            class="text-center"
+                            class="text-center hidden"
                             style="width: 80px; min-width: 80px;">scnt</th
                         >
                         <th
-                            class="text-center"
+                            class="text-center hidden"
                             style="width: 80px; min-width: 80px;">fcnt</th
                         >
                         <th
-                            class="text-center"
+                            class="text-center hidden"
                             style="width: 80px; min-width: 80px;"
                             >주비교테스트</th
                         >
                         <th
                             class="text-center"
                             style="width: 80px; min-width: 80px;"
-                            >환경파일위치</th
+                            >Character Set</th
+                        >
+                        <th
+                            class="text-center hidden"
+                            style="width: 80px; min-width: 80px;"
+                            >tuser</th
                         >
                     </tr>
                 </thead>
@@ -1391,10 +1389,8 @@
                                     }}
                                     class="border border-gray-300 rounded-sm px-2 py-0 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
                                 >
-                                    <option value="">테스트구분 선택</option>
-                                    <option value="0">단위테스트</option>
-                                    <option value="1">통합테스트</option>
-                                    <option value="2">성능테스트</option>
+                                    <option value="1">단위테스트</option>
+                                    <option value="2">통합테스트</option>
                                 </select>
                             </td>
                             <td
@@ -1466,10 +1462,19 @@
                                     }}
                                     class="border border-gray-300 rounded-sm px-2 py-0 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
                                 >
-                                    <option value="">type 선택</option>
-                                    <option value="1">배치테스트</option>
-                                    <option value="2">실시간</option>
+                                    <option value="0">배치테스트</option>
+                                    <option value="1">실시간</option>
                                 </select>
+                            </td>
+                            <td
+                                class="text-center"
+                                contenteditable="true"
+                                bind:textContent={msg.tdate}
+                                on:input={() => {
+                                    handleMessageChange(msg);
+                                    msg.isChecked = true;
+                                }}
+                            >
                             </td>
                             <td
                                 class="text-center"
@@ -1482,7 +1487,7 @@
                             >
                             </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
                                 bind:textContent={msg.tdir}
                                 on:input={() => {
@@ -1491,25 +1496,20 @@
                                 }}
                             >
                             </td>
-                            <td
-                                class="text-center"
-                                contenteditable="true"
-                                bind:textContent={msg.encval}
-                                on:input={() => {
-                                    handleMessageChange(msg);
-                                    msg.isChecked = true;
-                                }}
-                            >
-                            </td>
-                            <td
-                                class="text-center"
-                                contenteditable="true"
-                                bind:textContent={msg.pro}
-                                on:input={() => {
-                                    handleMessageChange(msg);
-                                    msg.isChecked = true;
-                                }}
-                            >
+                            <td class="text-center p-0">
+                                <select
+                                    bind:value={msg.pro}
+                                    on:change={() => {
+                                        handleMessageChange(msg);
+                                        msg.isChecked = true;
+                                    }}
+                                    class="border border-gray-300 rounded-sm px-2 py-0 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
+                                >
+                                    <option value="0">TCP</option>
+                                    <option value="1">HTTP</option>
+                                    <option value="2">UDP</option>
+                                    <option value="3">TMAX</option>
+                                </select>
                             </td>
                             <td
                                 class="text-center"
@@ -1522,7 +1522,7 @@
                             >
                             </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
                                 bind:textContent={msg.fsvc_cnt}
                                 on:input={() => {
@@ -1542,7 +1542,7 @@
                             >
                             </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
                                 bind:textContent={msg.scnt}
                                 on:input={() => {
@@ -1552,7 +1552,7 @@
                             >
                             </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
                                 bind:textContent={msg.fcnt}
                                 on:input={() => {
@@ -1562,7 +1562,7 @@
                             >
                             </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
                                 bind:textContent={msg.cmpCode}
                                 on:input={() => {
@@ -1571,10 +1571,23 @@
                                 }}
                             >
                             </td>
+                            <td class="text-center p-0">
+                                <select
+                                    bind:value={msg.tenv}
+                                    on:change={() => {
+                                        handleMessageChange(msg);
+                                        msg.isChecked = true;
+                                    }}
+                                    class="border border-gray-300 rounded-sm px-2 py-0 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
+                                >
+                                    <option value="">UTF-8</option>
+                                    <option value="EUC-KR">EUC-KR</option>
+                                </select>
+                            </td>
                             <td
-                                class="text-center"
+                                class="text-center hidden"
                                 contenteditable="true"
-                                bind:textContent={msg.tenv}
+                                bind:textContent={msg.tuser}
                                 on:input={() => {
                                     handleMessageChange(msg);
                                     msg.isChecked = true;

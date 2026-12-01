@@ -3,6 +3,7 @@
 
     import { onMount, tick } from "svelte";
     import { rooturl } from "../aqtstore";
+    import { getAppid } from "../lib/Common.svelte";
 
     // --- 데이터 상태 ---
     let projects = [];
@@ -14,7 +15,7 @@
     let messageAll = [];
 
     // 필터 상태
-    let selectedProject = "";
+    let selectedProject = "1";
     let selectedJob = "";
     let selectedMessageId = "";
 
@@ -297,8 +298,8 @@
                         class="border border-gray-300 rounded-sm px-2 py-1 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
                     >
                         <option value="">업무 선택</option>
-                        {#each jobs as job}
-                            <option value={job.APP_ID}>{job.APPNM}</option>
+                        {#each getAppid() as job}
+                            <option value={job.appid}>{job.appname}</option>
                         {/each}
                     </select>
                 </div>

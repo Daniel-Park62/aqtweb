@@ -13,9 +13,9 @@
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@tailwindcss/typography": "^0.5.14",
     "autoprefixer": "^10.4.20",
-    "svelte": "^5.0.0",
+    "svelte": "^5.55.4",
     "tailwindcss": "^3.4.9",
-    "vite": "^8.0.2"
+    "vite": "^8.0.8"
   },
   "dependencies": {
     "buffer": "^6.0.3",

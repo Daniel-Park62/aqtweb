@@ -37,7 +37,7 @@
     //////////////////////////////////////////////////////////////////////////////////////////////
     // 컴포넌트 마운트 시 초기 데이터 로드
     onMount(async () => {
-        await searchProjects();
+        // await searchProjects();
         await searchJobs();
 
         loadFlag = true;

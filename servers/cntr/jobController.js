@@ -221,5 +221,15 @@ router.post('/data/delete', async (req, res) => {
     }
 });
 
+// 업무 단건 데이터 수정
+router.post('/field/updateData', async (req, res) => {
+    try {
+        const result = await jobModel.updateData(req.body);
+        res.json(result);
+    } catch (error) {
+        console.error('Error saving field Data:', error);
+        res.status(500).json({ message: 'Error saving field Data', error: error.message });
+    }
+});
 
 export default router;

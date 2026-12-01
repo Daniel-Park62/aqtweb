@@ -9,13 +9,13 @@
   // 새로운 키-값 쌍 추가
   
   function addItem() {
-    items.push(["key", "value" ]);
+    items = [...items, ["key", "value"]];
     // console.log("ParamInput items", items) ;
   }
 
   // 특정 인덱스의 항목 삭제
   function removeItem(ix) {
-    items.splice(ix, 1);
+    items = items.filter((_, i) => i !== ix);
   }
 
   // function checkResult() {

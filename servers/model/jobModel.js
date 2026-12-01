@@ -10,10 +10,10 @@ const jobs = {
     getCommHeaderList: async (req) => {
         let conn;
 
-        //console.log("--------------------------------------------------------");
-        //console.log("req.app_id : " + req.app_id);
-        //console.log("req.search_keyword : " + req.search_keyword);
-        //console.log("--------------------------------------------------------");
+        //aqtlog("--------------------------------------------------------");
+        //aqtlog("req.app_id : " + req.app_id);
+        //aqtlog("req.search_keyword : " + req.search_keyword);
+        //aqtlog("--------------------------------------------------------");
 
         try {
             conn = await mondb.getConnection();
@@ -43,9 +43,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.COMMHD_ID`;
 
-            //console.log("--------------------------------------------------------");
-            //console.log("getCommHeaderList query : " + query);
-            //console.log("--------------------------------------------------------");
+            //aqtlog("--------------------------------------------------------");
+            //aqtlog("getCommHeaderList query : " + query);
+            //aqtlog("--------------------------------------------------------");
 
             const rows = await conn.query(query, params);
 
@@ -63,10 +63,10 @@ const jobs = {
     getRelMsgList: async (req) => {
         let conn;
 
-        //console.log("--------------------------------------------------------");
-        //console.log("req.app_id : " + req.app_id);
-        //console.log("req.search_keyword : " + req.search_keyword);
-        //console.log("--------------------------------------------------------");
+        //aqtlog("--------------------------------------------------------");
+        //aqtlog("req.app_id : " + req.app_id);
+        //aqtlog("req.search_keyword : " + req.search_keyword);
+        //aqtlog("--------------------------------------------------------");
 
         try {
             conn = await mondb.getConnection();
@@ -98,9 +98,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.MSG_ID`;
 
-            //console.log("--------------------------------------------------------");
-            //console.log("getRelMsgList query : " + query);
-            //console.log("--------------------------------------------------------");
+            //aqtlog("--------------------------------------------------------");
+            //aqtlog("getRelMsgList query : " + query);
+            //aqtlog("--------------------------------------------------------");
 
             const rows = await conn.query(query, params);
 
@@ -119,10 +119,10 @@ const jobs = {
     getSvcUriList: async (req) => {
         let conn;
 
-        //console.log("--------------------------------------------------------");
-        //console.log("req.app_id : " + req.app_id);
-        //console.log("req.search_keyword : " + req.search_keyword);
-        //console.log("--------------------------------------------------------");
+        //aqtlog("--------------------------------------------------------");
+        //aqtlog("req.app_id : " + req.app_id);
+        //aqtlog("req.search_keyword : " + req.search_keyword);
+        //aqtlog("--------------------------------------------------------");
 
         try {
             conn = await mondb.getConnection();
@@ -151,9 +151,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.SVC_ID`;
 
-            //console.log("--------------------------------------------------------");
-            //console.log("getSvcUriList query : " + query);
-            //console.log("--------------------------------------------------------");
+            //aqtlog("--------------------------------------------------------");
+            //aqtlog("getSvcUriList query : " + query);
+            //aqtlog("--------------------------------------------------------");
 
             const rows = await conn.query(query, params);
 
@@ -172,10 +172,10 @@ const jobs = {
     getMessageList: async (req) => {
         let conn;
 
-        //console.log("--------------------------------------------------------");
-        //console.log("req.app_id : " + req.app_id);
-        //console.log("req.search_keyword : " + req.search_keyword);
-        //console.log("--------------------------------------------------------");
+        //aqtlog("--------------------------------------------------------");
+        //aqtlog("req.app_id : " + req.app_id);
+        //aqtlog("req.search_keyword : " + req.search_keyword);
+        //aqtlog("--------------------------------------------------------");
 
         try {
             conn = await mondb.getConnection();
@@ -217,9 +217,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.MSG_ID`;
 
-            //console.log("--------------------------------------------------------");
-            //console.log("getMessageList query : " + query);
-            //console.log("--------------------------------------------------------");
+            //aqtlog("--------------------------------------------------------");
+            //aqtlog("getMessageList query : " + query);
+            //aqtlog("--------------------------------------------------------");
 
             const rows = await conn.query(query, params);
 
@@ -245,19 +245,19 @@ const jobs = {
             await conn.beginTransaction();
 
             for (const item of inputList) {
-                //console.log("--------------------------------------------------------");
-                //console.log("item.APP_ID : " + item.APP_ID);
-                //console.log("item.MSG_ID : " + item.MSG_ID);
-                //console.log("item.COMMHD_ID : " + item.COMMHD_ID);
-                //console.log("item.MSG_KR_NM : " + item.MSG_KR_NM);
-                //console.log("item.MSG_EN_NM : " + item.MSG_EN_NM);
-                //console.log("item.MSG_TYPE : " + item.MSG_TYPE);
-                //console.log("item.FORMAT_GB : " + item.FORMAT_GB);
-                //console.log("item.DIREC_GB : " + item.DIREC_GB);
-                //console.log("item.TOT_LEN : " + item.TOT_LEN);
-                //console.log("item.COMMENT : " + item.COMMENT);
-                //console.log("item.status : "+ item.status);
-                //console.log("--------------------------------------------------------");
+                //aqtlog("--------------------------------------------------------");
+                //aqtlog("item.APP_ID : " + item.APP_ID);
+                //aqtlog("item.MSG_ID : " + item.MSG_ID);
+                //aqtlog("item.COMMHD_ID : " + item.COMMHD_ID);
+                //aqtlog("item.MSG_KR_NM : " + item.MSG_KR_NM);
+                //aqtlog("item.MSG_EN_NM : " + item.MSG_EN_NM);
+                //aqtlog("item.MSG_TYPE : " + item.MSG_TYPE);
+                //aqtlog("item.FORMAT_GB : " + item.FORMAT_GB);
+                //aqtlog("item.DIREC_GB : " + item.DIREC_GB);
+                //aqtlog("item.TOT_LEN : " + item.TOT_LEN);
+                //aqtlog("item.COMMENT : " + item.COMMENT);
+                //aqtlog("item.status : "+ item.status);
+                //aqtlog("--------------------------------------------------------");
 
                 const query = `
                     INSERT INTO aqt_message_tb (
@@ -293,9 +293,9 @@ const jobs = {
                     item.COMMENT
                 ];
 
-                //console.log("--------------------------------------------------------");
-                //console.log("saveMessage query : " + query);
-                //console.log("--------------------------------------------------------");
+                //aqtlog("--------------------------------------------------------");
+                //aqtlog("saveMessage query : " + query);
+                //aqtlog("--------------------------------------------------------");
 
                 await conn.query(query, params);
                 savedCount++;
@@ -327,10 +327,10 @@ const jobs = {
 
             for (const item of inputList) {
 
-                //console.log("--------------------------------------------------------");
-                //console.log("item.APP_ID : " + item.APP_ID);
-                //console.log("item.MSG_ID : " + item.MSG_ID);
-                //console.log("--------------------------------------------------------");
+                //aqtlog("--------------------------------------------------------");
+                //aqtlog("item.APP_ID : " + item.APP_ID);
+                //aqtlog("item.MSG_ID : " + item.MSG_ID);
+                //aqtlog("--------------------------------------------------------");
 
                 let query = `
                     delete from aqt_message_tb where MSG_ID = ?
@@ -338,9 +338,9 @@ const jobs = {
 
                 const params = [item.MSG_ID];
 
-                //console.log("--------------------------------------------------------");
-                //console.log("deleteMessage query : " + query);
-                //console.log("--------------------------------------------------------");
+                //aqtlog("--------------------------------------------------------");
+                //aqtlog("deleteMessage query : " + query);
+                //aqtlog("--------------------------------------------------------");
 
                 await conn.query(query, params);
                 deletedCount++;
@@ -456,11 +456,11 @@ const jobs = {
             // 순서 정렬
             query += `) a ORDER BY a.ST_POS, a.MSGFLD_ID ASC`;
 
-            //console.log("--------------------------------------------------------------");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.search_keyword : " + req.search_keyword);
-            //console.log("getCommList query : " + query);
-            //console.log("--------------------------------------------------------------");
+            //aqtlog("--------------------------------------------------------------");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.search_keyword : " + req.search_keyword);
+            //aqtlog("getCommList query : " + query);
+            //aqtlog("--------------------------------------------------------------");
 
             const rows = await conn.query(query, params);
             return rows;
@@ -798,13 +798,13 @@ const jobs = {
             // 순서 정렬
             query += ` ) A ORDER BY A.ST_POS, A.APP_ID, A.MSG_ID, A.MSGFLD_ID `;
 
-            //console.log("==============================================================");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.msgdt_id : " + req.msgdt_id);
-            //console.log("req.search_keyword : " + req.search_keyword);
-            //console.log("getCommListData query : " + query);
-            //console.log("==============================================================");
+            aqtlog("==============================================================");
+            aqtlog("req.app_id : " + req.app_id);
+            aqtlog("req.msg_id : " + req.msg_id);
+            aqtlog("req.msgdt_id : " + req.msgdt_id);
+            aqtlog("req.search_keyword : " + req.search_keyword);
+            aqtlog("getCommListData query : " + query);
+            aqtlog("==============================================================");
 
             const rows = await conn.query(query, params);
 
@@ -971,12 +971,12 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY A.ST_POS, A.APP_ID, A.MSG_ID`;
 
-            console.log("-------------------------------------------------");
-            console.log("req.app_id : " + req.app_id);
-            console.log("req.msg_id : " + req.msg_id);
-            console.log("req.msgdt_id : " + req.msgdt_id);
-            console.log("getMessListData query : " + query);
-            console.log("-------------------------------------------------");
+            aqtlog("-------------------------------------------------");
+            aqtlog("req.app_id : " + req.app_id);
+            aqtlog("req.msg_id : " + req.msg_id);
+            aqtlog("req.msgdt_id : " + req.msgdt_id);
+            aqtlog("getMessListData query : " + query);
+            aqtlog("-------------------------------------------------");
 
             const rows = await conn.query(query, params);
 
@@ -1000,11 +1000,11 @@ const jobs = {
 
             const params = [];
 
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.search_keyword : " + req.search_keyword);
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.msg_id : " + req.msg_id);
+            //aqtlog("req.search_keyword : " + req.search_keyword);
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
 
             let query = `
                 SELECT a.MSGFLD_ID          as MSGFLD_ID
@@ -1074,9 +1074,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.ST_POS ASC`;
 
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-            //console.log("getMessListMess query : " + query);
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("getMessListMess query : " + query);
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
 
             const rows = await conn.query(query, params);
             return rows;
@@ -1099,11 +1099,11 @@ const jobs = {
 
             const params = [];
 
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.search_keyword : " + req.search_keyword);
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.msg_id : " + req.msg_id);
+            //aqtlog("req.search_keyword : " + req.search_keyword);
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
 
             let query = `
                 SELECT a.MSGFLD_ID          as MSGFLD_ID
@@ -1215,9 +1215,9 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.APP_ID, a.MSG_ID, a.ST_POS ASC`;
 
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-            //console.log("getMessList query : " + query);
-            //console.log("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+            //aqtlog("getMessList query : " + query);
+            //aqtlog("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
 
             const rows = await conn.query(query, params);
             return rows;
@@ -1374,12 +1374,12 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY A.ST_POS, A.APP_ID, A.MSG_ID`;
 
-            //console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.msgdt_id : " + req.msgdt_id);
-            //console.log("getFieldListData query : " + query);
-            //console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+            //aqtlog("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.msg_id : " + req.msg_id);
+            //aqtlog("req.msgdt_id : " + req.msgdt_id);
+            //aqtlog("getFieldListData query : " + query);
+            //aqtlog("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@");
 
             const rows = await conn.query(query, params);
 
@@ -1425,8 +1425,8 @@ const jobs = {
             await conn.beginTransaction();
 
             for (const item of inputList) {
-                //console.log("--------------------------------------------");
-                //console.log("savedCount      : " + savedCount);
+                //aqtlog("--------------------------------------------");
+                //aqtlog("savedCount      : " + savedCount);
 
                 if (savedCount == 0){
                     fixedlenval = item.FIXEDLENVAL;
@@ -1521,25 +1521,25 @@ const jobs = {
                 , originval
             ];
 
-            //console.log("--------------------------------------------");
-            //console.log("itmsgdtid        : " + itmsgdtid);
-            //console.log("itappid          : " + itappid);
-            //console.log("itmsgid          : " + itmsgid);
-            //console.log("svcuri           : " + svcuri);
-            //console.log("protocolgbval    : " + protocolgbval);
-            //console.log("methodval        : " + methodval);
-            //console.log("headerval        : " + headerval);
-            //console.log("paramval         : " + paramval);
-            //console.log("fixedlenval      : " + fixedlenval);
-            //console.log("srcipval         : " + srcipval);
-            //console.log("srcportval       : " + srcportval);
-            //console.log("odstipval        : " + odstipval);
-            //console.log("odstportval      : " + odstportval);
-            //console.log("dstipval         : " + dstipval);
-            //console.log("dstportval       : " + dstportval);
-            //console.log("originval        : " + originval);
-            //console.log("saveFieldData query       : " + query);
-            //console.log("--------------------------------------------");
+            //aqtlog("--------------------------------------------");
+            //aqtlog("itmsgdtid        : " + itmsgdtid);
+            //aqtlog("itappid          : " + itappid);
+            //aqtlog("itmsgid          : " + itmsgid);
+            //aqtlog("svcuri           : " + svcuri);
+            //aqtlog("protocolgbval    : " + protocolgbval);
+            //aqtlog("methodval        : " + methodval);
+            //aqtlog("headerval        : " + headerval);
+            //aqtlog("paramval         : " + paramval);
+            //aqtlog("fixedlenval      : " + fixedlenval);
+            //aqtlog("srcipval         : " + srcipval);
+            //aqtlog("srcportval       : " + srcportval);
+            //aqtlog("odstipval        : " + odstipval);
+            //aqtlog("odstportval      : " + odstportval);
+            //aqtlog("dstipval         : " + dstipval);
+            //aqtlog("dstportval       : " + dstportval);
+            //aqtlog("originval        : " + originval);
+            //aqtlog("saveFieldData query       : " + query);
+            //aqtlog("--------------------------------------------");
 
             await conn.query(query, params);            
             await conn.commit();
@@ -1669,12 +1669,12 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY a.ST_POS ASC`;
 
-            //console.log("##############################################################");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.msgdt_id : " + req.msgdt_id);
-            //console.log("getFieldList query : " + query);
-            //console.log("##############################################################");
+            //aqtlog("##############################################################");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.msg_id : " + req.msg_id);
+            //aqtlog("req.msgdt_id : " + req.msgdt_id);
+            //aqtlog("getFieldList query : " + query);
+            //aqtlog("##############################################################");
 
             const rows = await conn.query(query, params);
             return rows;
@@ -1701,25 +1701,25 @@ const jobs = {
 
             for (const item of inputList) {
 
-                //console.log("##############################################################");
-                //console.log("item.MSGFLD_ID : " + item.MSGFLD_ID);
-                //console.log("item.APP_ID : " + item.APP_ID);
-                //console.log("item.MSG_ID : " + item.MSG_ID);
-                //console.log("item.FLD_KR_NM : " + item.FLD_KR_NM);
-                //console.log("item.FLD_EN_NM : " + item.FLD_EN_NM);
-                //console.log("item.FLD_TYPE : " + item.FLD_TYPE);
-                //console.log("item.FLD_LEN : " + item.FLD_LEN);
-                //console.log("item.FLD_CMT : " + item.FLD_CMT);
-                //console.log("item.FLD_SGMT : " + item.FLD_SGMT);
-                //console.log("item.ST_POS : " + item.ST_POS);
-                //console.log("item.FLD_DEPTH : " + item.FLD_DEPTH);
-                //console.log("item.REPET_NUM : " + item.REPET_NUM);
-                //console.log("item.FLD_ORDER : " + item.FLD_ORDER);
-                //console.log("item.ESSEN_YN : " + item.ESSEN_YN);
-                //console.log("item.DEFAULT_VAL : " + item.DEFAULT_VAL);
-                //console.log("item.FLD_FORMAT : " + item.FLD_FORMAT);
-                //console.log("item.DY_YN : " + item.DY_YN);
-                //console.log("item.DY_KIND : " + item.DY_KIND);
+                //aqtlog("##############################################################");
+                //aqtlog("item.MSGFLD_ID : " + item.MSGFLD_ID);
+                //aqtlog("item.APP_ID : " + item.APP_ID);
+                //aqtlog("item.MSG_ID : " + item.MSG_ID);
+                //aqtlog("item.FLD_KR_NM : " + item.FLD_KR_NM);
+                //aqtlog("item.FLD_EN_NM : " + item.FLD_EN_NM);
+                //aqtlog("item.FLD_TYPE : " + item.FLD_TYPE);
+                //aqtlog("item.FLD_LEN : " + item.FLD_LEN);
+                //aqtlog("item.FLD_CMT : " + item.FLD_CMT);
+                //aqtlog("item.FLD_SGMT : " + item.FLD_SGMT);
+                //aqtlog("item.ST_POS : " + item.ST_POS);
+                //aqtlog("item.FLD_DEPTH : " + item.FLD_DEPTH);
+                //aqtlog("item.REPET_NUM : " + item.REPET_NUM);
+                //aqtlog("item.FLD_ORDER : " + item.FLD_ORDER);
+                //aqtlog("item.ESSEN_YN : " + item.ESSEN_YN);
+                //aqtlog("item.DEFAULT_VAL : " + item.DEFAULT_VAL);
+                //aqtlog("item.FLD_FORMAT : " + item.FLD_FORMAT);
+                //aqtlog("item.DY_YN : " + item.DY_YN);
+                //aqtlog("item.DY_KIND : " + item.DY_KIND);
 
                 const query = `
                     INSERT INTO aqt_messagefield_tb (
@@ -1773,8 +1773,8 @@ const jobs = {
                     item.DY_KIND,
                 ];
 
-            //console.log("saveField query : " + query);
-            //console.log("##############################################################");
+            //aqtlog("saveField query : " + query);
+            //aqtlog("##############################################################");
 
                 await conn.query(query, params);
                 savedCount++;
@@ -1811,9 +1811,9 @@ const jobs = {
                 deletedCount++;
             }
 
-            //console.log("##############################################################");
-            //console.log("deleteField query : " + query);
-            //console.log("##############################################################");
+            //aqtlog("##############################################################");
+            //aqtlog("deleteField query : " + query);
+            //aqtlog("##############################################################");
 
             await conn.commit();
             return { count: deletedCount, message: "Fields deleted successfully" };
@@ -1839,10 +1839,10 @@ const jobs = {
 
             let params = [];
 
-            //console.log("##############################################################");
-            //console.log("req.app_id : " + req.app_id);
-            //console.log("req.msg_id : " + req.msg_id);
-            //console.log("req.search_keyword : " + req.search_keyword);
+            //aqtlog("##############################################################");
+            //aqtlog("req.app_id : " + req.app_id);
+            //aqtlog("req.msg_id : " + req.msg_id);
+            //aqtlog("req.search_keyword : " + req.search_keyword);
            
             let query = `
                 SELECT a.MSGDT_ID           as MSGDT_ID
@@ -1888,8 +1888,8 @@ const jobs = {
             // 순서 정렬
             query += ` ORDER BY MSGDT_ID`;
 
-            //console.log("getDataList query : " + query);
-            //console.log("##############################################################");
+            //aqtlog("getDataList query : " + query);
+            //aqtlog("##############################################################");
 
             const rows = await conn.query(query, params);
             
@@ -1930,27 +1930,27 @@ const jobs = {
                 }
                 */
 
-                //console.log("-------------------------------------------------------");
-                //console.log("item.APP_ID : " + item.APP_ID);
-                //console.log("item.MSG_ID : " + item.MSG_ID);
-                //console.log("item.PROTOCOL_GB : " + item.PROTOCOL_GB);
-                //console.log("item.METHOD : " + item.METHOD);
-                //console.log("item.SVC_URI : " + item.SVC_URI);
-                //console.log("item.HEADER_VAL : " + item.HEADER_VAL);
-                //console.log("item.PARAM_VAL : " + item.PARAM_VAL);
-                //console.log("item.FIXEDLEN_VAL : " + item.FIXEDLEN_VAL);
-                //console.log("item.COMMENT : " + item.COMMENT);
-                //console.log("item.srcip : " + item.srcip);
-                //console.log("item.srcport : " + item.srcport);
-                //console.log("item.o_dstip : " + item.o_dstip);
-                //console.log("item.o_dstport : " + item.o_dstport);
-                //console.log("item.dstip : " + item.dstip);
-                //console.log("item.dstport : " + item.dstport);
-                //console.log("item.origin : " + item.origin);
-                //console.log("item.rcode : " + item.rcode);
-                //console.log("item.RHEADER_VAL : " + item.RHEADER_VAL);
-                //console.log("item.RFIXEDLEN_VAL : " + item.RFIXEDLEN_VAL);
-                //console.log("-------------------------------------------------------");
+                //aqtlog("-------------------------------------------------------");
+                //aqtlog("item.APP_ID : " + item.APP_ID);
+                //aqtlog("item.MSG_ID : " + item.MSG_ID);
+                //aqtlog("item.PROTOCOL_GB : " + item.PROTOCOL_GB);
+                //aqtlog("item.METHOD : " + item.METHOD);
+                //aqtlog("item.SVC_URI : " + item.SVC_URI);
+                //aqtlog("item.HEADER_VAL : " + item.HEADER_VAL);
+                //aqtlog("item.PARAM_VAL : " + item.PARAM_VAL);
+                //aqtlog("item.FIXEDLEN_VAL : " + item.FIXEDLEN_VAL);
+                //aqtlog("item.COMMENT : " + item.COMMENT);
+                //aqtlog("item.srcip : " + item.srcip);
+                //aqtlog("item.srcport : " + item.srcport);
+                //aqtlog("item.o_dstip : " + item.o_dstip);
+                //aqtlog("item.o_dstport : " + item.o_dstport);
+                //aqtlog("item.dstip : " + item.dstip);
+                //aqtlog("item.dstport : " + item.dstport);
+                //aqtlog("item.origin : " + item.origin);
+                //aqtlog("item.rcode : " + item.rcode);
+                //aqtlog("item.RHEADER_VAL : " + item.RHEADER_VAL);
+                //aqtlog("item.RFIXEDLEN_VAL : " + item.RFIXEDLEN_VAL);
+                //aqtlog("-------------------------------------------------------");
 
                 // MERGE Query
                 const query = `
@@ -2015,8 +2015,8 @@ const jobs = {
                     item.RFIXEDLEN_VAL,                    
                 ];
 
-                //console.log("saveData query : " + query);
-                //console.log("-------------------------------------------------------");
+                //aqtlog("saveData query : " + query);
+                //aqtlog("-------------------------------------------------------");
 
                 await conn.query(query, params);
                 savedCount++;
@@ -2064,7 +2064,79 @@ const jobs = {
         } finally {
             if (conn) conn.release();
         }
-    }
+    },
+
+
+
+
+
+
+
+
+
+    updateData: async (param) => {
+        const inputList = Array.isArray(param) ? param : [param];
+        let savedCount = 0;
+        let conn;
+
+        try {
+            conn = await mondb.getConnection();
+            await conn.beginTransaction();
+
+            for (const item of inputList) {
+                let query = "";
+
+                if(item.gubun === "headers"){
+                // MERGE Query
+                     query = `
+                        UPDATE aqt_messagedata_tb 
+                        SET HEADER_VAL = ?
+                        WHERE 1=1
+                        AND APP_ID   = ? 
+                        AND MSG_ID   = ? 
+                        AND MSGDT_ID = ? 
+                        
+                    `;
+                }else{
+                     query = `
+                        UPDATE aqt_messagedata_tb 
+                        SET PARAM_VAL = ?
+                        WHERE 1=1
+                        AND APP_ID   = ? 
+                        AND MSG_ID   = ? 
+                        AND MSGDT_ID = ?   
+                    `;
+                } 
+
+                const params = [
+                    item.FIXED_VAL ,
+                    item.APP_ID,
+                    item.MSG_ID,
+                    item.MSGDT_ID                   
+                ];
+
+                aqtlog("FIXED_VAL : " + item.FIXED_VAL);
+                aqtlog("APP_ID : " + item.APP_ID);
+                aqtlog("MSG_ID : " + item.MSG_ID);
+                aqtlog("MSGDT_ID : " + item.MSGDT_ID);
+                aqtlog("saveData query : " + query);
+                aqtlog("-------------------------------------------------------");
+
+                await conn.query(query, params);
+                savedCount++;
+            }
+
+            await conn.commit();
+            return { count: savedCount, message: "Message Data saved successfully" };
+
+        } catch (err) {
+            if (conn) await conn.rollback();
+            console.error("Error in saveData:", err);
+            throw err;
+        } finally {
+            if (conn) conn.release();
+        }
+    },
 };
 
 export default jobs;

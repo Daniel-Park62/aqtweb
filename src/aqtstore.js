@@ -6,7 +6,6 @@ let aqtpass = 'abcd';
 export const isLogged = writable(0);
 export const authApps = writable(".*");
 export const userid = writable("") ;
-export const appids = writable([]) ;
 export const rooturl = readable('') ;
 export const pjtName = writable("중장기 IT인프라 최적화") ;
 

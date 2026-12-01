@@ -1,10 +1,10 @@
 <!-- @migration-task Error while migrating Svelte code: `<tr>` is invalid inside `<table>` -->
 <script>
   import { onMount } from "svelte";
-  import tapphost from "../model/tapphost.js";
+  import tapphost from "../reqlib/tapphost.js";
   import { getFirst } from "../lib/Common.svelte";
 
-  let columns = [0, "", "", ""];
+  let columns = [0, "", "", "","",0];
   let columns_dtl = [0,"", "Host IP 입력", "0"];
   let data = $state([]) ;
   let datadtl = $state([]);
@@ -75,7 +75,8 @@
     // let udata = [];
     // data.forEach(r => { console.log(r) ; udata.push(r) } ) ;
     let dcnt = "" , ucnt = "" ;
-    await updAppHost();
+    const rmsg =await updAppHost();
+    console.log(rmsg);
     if (deldata.length) {
       const rmsg = await tapphost.delApp(deldata).then( res => res.json() );
       console.log("삭제",rmsg,"result") ;
@@ -84,12 +85,13 @@
     const udata = data.filter(r => r[0] ).map(r => {r.shift(); return r} ) ;
     if ( udata.length ) {
       const rmsg = await tapphost.updApp(udata).then(res => res.json());
-      if (rmsg.affectedRows)ucnt = ` ${rmsg.affectedRows} 건 수정`;
+      // if (rmsg.affectedRows)ucnt = ` ${rmsg.affectedRows} 건 수정`;
+      ucnt += rmsg.message ;
       getData();
       getFirst();
     }
     console.log("적용",dcnt, ucnt) ;
-    if (dcnt>"" || ucnt>"") alert(`적용완료: ${dcnt}  ${ucnt} `);
+    alert(` ${dcnt}  ${ucnt} `);
   }
 
   async function updAppHost() {
@@ -99,8 +101,7 @@
     if (datadtl.length === 0) return ;
     await tapphost.updAppHost(datadtl)
       .then(async res => {
-        const rmsg = await res.json() ;
-        alert(rmsg) ;
+        return await res.json() ;
       }).catch((err) => {
         alert("error:" + err.message);
       });
@@ -122,6 +123,8 @@
         <th>업무ID</th>
         <th>업무명</th>
         <th>담당자</th>
+        <th>테스트IP</th>
+        <th class="w-20">테스트포트</th>
         <th class="w-20">삭제</th>
       </tr>
     </thead>
@@ -135,6 +138,9 @@
           <td contenteditable="false" bind:textContent={row[1]}></td>
           <td contenteditable="true" bind:textContent={row[2]}></td>
           <td contenteditable="true" bind:textContent={row[3]}></td>
+          <td contenteditable="true" bind:textContent={row[4]}></td>
+          <td><input class="w-[100%] my-0 bg-transparent border-none" 
+            type=number onchange={() => row[0]=true} bind:value={row[5]} max=65535></td>
           <td><button class="btn-delete" onclick={() => deleteRow(row)}>X</button></td>
         </tr>
       {/each}
@@ -143,6 +149,9 @@
       {#each newRow as col, i}
         {#if i == 0 }
           <td><input type="checkbox" bind:checked={newRow[i]} ></td>
+        {:else if i == 5 }
+          <td><input class="w-[100%] my-0 bg-transparent border-none" 
+            type=number bind:value={newRow[i]} max=65535></td>
         {:else}
           <td contenteditable="true" bind:textContent={newRow[i]}></td>
         {/if}
@@ -157,7 +166,7 @@
       <tr>
         <th>APP ID</th>
         <th>Host IP</th>
-        <th>Port</th>
+        <th class="w-20">Port</th>
         <th class="w-20">삭제</th>
       </tr>
     </thead>
@@ -169,7 +178,8 @@
         <tr>
           <td contenteditable="false" bind:textContent={row[1]}></td>
           <td contenteditable="true" bind:textContent={row[2]}></td>
-          <td contenteditable="true" bind:textContent={row[3]}></td>
+          <td><input class="w-[100%] my-0 bg-transparent border-none" 
+            type=number bind:value={row[3]} max=65535></td>
           <td><button class="btn-delete" onclick={() => deleteRow_dtl(row)}>X</button></td>
         </tr>
       {/each}
@@ -179,7 +189,8 @@
     <tr >
       <td contenteditable="false" bind:textContent={newRow_dtl[1]}></td>
       <td contenteditable="true" bind:textContent={newRow_dtl[2]}></td>
-      <td contenteditable="true" bind:textContent={newRow_dtl[3]}></td>
+      <td><input class="w-[100%] my-0 bg-transparent border-none" 
+        type=number bind:value={newRow_dtl[3]} max=65535></td>
       <td><button onclick={addRow_dtl}>add</button></td>
     </tr>
     </tbody>
@@ -188,9 +199,9 @@
 </main>
 <style>
 
-  tr td:focus {
+  /* tr td:focus {
     background: #eee;
-  }
+  } */
   td button {
     @apply h-[90%] text-[90%] py-0
   }
