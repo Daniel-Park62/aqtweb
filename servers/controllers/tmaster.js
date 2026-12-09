@@ -11,7 +11,14 @@ router.get('/tsellist/:uid', function(req, res, next) {
 // tmaster 전체 목록
 router.get('/', function(req, res, next) {
   // const cond = req.body?.cond ? "where " + req.body.cond : "";
-  tmasterDao.listAll()
+  tmasterDao.listAll(req.query.tid ?? '')
+    .then( rows => res.json(rows) ) 
+    .catch((e) => { next(e) });
+});
+// tload에 있는 전체 목록
+router.get('/listByTload', function(req, res, next) {
+  // const cond = req.body?.cond ? "where " + req.body.cond : "";
+  tmasterDao.listByTload()
     .then( rows => res.json(rows) ) 
     .catch((e) => { next(e) });
 });
@@ -37,7 +44,7 @@ router.post('/copyTr', function(req, res, next) {
 
 router.post('/',async function(req, res, next) {
 
-  const parms = {
+  const parms = { 
     tcode: req.body.tcode,
     appid: req.body.appid,
     lvl: req.body.lvl,
@@ -51,7 +58,7 @@ router.post('/',async function(req, res, next) {
     encval: req.body.encval,
     pro: req.body.pro
    } ;
-  tmasterDao.insertMaster(parms)
+  tmasterDao.insertMaster(req.body)
   .then(r => res.status(201).send({message: `${req.body.tcode}` + " 등록되었습니다."}) )
   .catch(e => next( e ) ) ;           
 
@@ -72,7 +79,7 @@ router.put('/',function(req, res, next) {
     encval: req.body.encval,
     pro: req.body.pro
    } ;
-  tmasterDao.updateMaster(parms)
+  tmasterDao.updateMaster(req.body)
   .then(r => res.status(201).send({message: `${req.body.tcode}` + " 수정되었습니다."}) )
   .catch(e =>  next( e )  ) ;           
 

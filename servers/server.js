@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 
+const argv = process.argv.slice(2);
+const port = argv.shift() ?? process.env.AQTWPORT ?? 5972;
+
 import express from 'express';
 import wsocket  from './wsocket.js';
 const app        = express();
-const port = process.argv[2] ?? process.env.AQTWPORT ?? 5972;
+
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
 import cors from 'cors';
 app.set('trust proxy', true);
 app.use(express.json()); 
@@ -30,6 +36,7 @@ import basicSetup from './controllers/basicSetup.js' ;
 import tloadData from './controllers/tloadData.js' ;
 
 // bang
+import dashboard2 from './cntr/dashBoard2.js';
 import logonchk from './cntr/logonchk.js';
 import project from './cntr/project.js'
 import jobService from './cntr/jobService.js'
@@ -41,13 +48,14 @@ import testSinalio from './cntr/testSinalio.js'
 import unitTest from './cntr/unitTest.js'
 import integrationTest from './cntr/integrationTest.js'
 import useruploadmanagement from './cntr/userUploadManagement.js';
-import dashboard2 from './cntr/dashboard2.js' ;
 
-// end bang
-
+global.aqtinfo = (...a) => { console.log((new Date()).toLocaleString('lt'),...a )} ;
 global.aqtlog = (...a) => { process.env.AQTDEBUG && console.log((new Date()).toLocaleString('lt'),...a )} ;
+global.aqterr = (...a) => { console.error((new Date()).toLocaleString('lt'),...a )} ;
 aqtlog( "Starting AQT-WEB Server...",import.meta.dirname) ;
 app.use(express.static(path.join(import.meta.dirname, "../public")));
+
+if (process.env?.AQT_TMPDIR) app.use(express.static(process.env.AQT_TMPDIR));
 
 app.use((req,res,next) => {
    aqtlog(`${req.ip}:${req.originalUrl}:`, req.body ? JSON.stringify(req.body) : "") ;
@@ -73,7 +81,7 @@ app.use('/tresult', tresult) ;
 app.use('/aqtSetup', basicSetup) ;
 app.use('/tloaddata', tloadData) ;
 // bang
-app.use('/dashboard2', dashboard2) ;
+app.use('/dashboard2', dashboard2);
 app.use('/logonchk', logonchk);
 app.use('/project', project);
 app.use('/jobService', jobService);
@@ -88,7 +96,7 @@ app.use('/integrationTest', integrationTest);
 // end bang
 
 const server = app.listen(port,'0.0.0.0', () => {
-   console.log((new Date()).toLocaleString('lt'), `Server is up at port ${port}`);
+   aqtinfo(`Server is up at port ${port}`);
 });
 
 app.use(notFound);

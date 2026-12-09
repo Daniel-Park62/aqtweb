@@ -6,10 +6,12 @@ import winstonDaily from 'winston-daily-rotate-file';
 const logDir =  process.env.AQTLOG || './logs' ;  // logs 디렉토리 하위에 로그 파일 저장
 const { combine, timestamp, label, printf } = format;
 // console.log(logDir);
-// Define log format
+const level = process.env.AQTLOGLEVEL ?? 'info';
 const logFormat = printf( ({timestamp,level, label,message} ) => {
-  let msg = `${timestamp} [${label}] ${level}: ${message}`;
-//  if (Object.keys(meta).length>0) msg += ` ${JSON.stringify(meta)}` ;
+  const logLabel = label || 'AQT';
+  let msg = `${timestamp} [${logLabel}] ${message}`;
+  // let msg = `${timestamp} [${label}] ${level}: ${message}`;
+
   return msg;
 });
  
@@ -19,11 +21,11 @@ const logFormat = printf( ({timestamp,level, label,message} ) => {
  */
 const logger = createLogger({
 //  label:'AQT',
-  format: combine( timestamp({format: 'YYYY-MM-DD HH:mm:ss'}), logFormat  ),
+  format: combine( timestamp({format: 'YYMMDD HH:mm:ss'}), logFormat  ),
   transports: [
     // info 레벨 로그를 저장할 파일 설정
     new winstonDaily({
-      level: 'info',
+      level: level,
       datePattern: 'YYYYMMDD',
       dirname: logDir,
       filename: "aqtW%DATE%.log",

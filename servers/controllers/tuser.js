@@ -46,17 +46,23 @@ router.post('/logonchk', async function (req, res, next) {
      usrid : Buffer.from(req.body.usrid.substring(1), 'base64').toString('utf8')
   }
   
-  aqtlog(`${req.ip}: [${parms.usrid +":"+ parms.pass}] login.`);
+  aqtinfo(`${req.ip}: [${parms.usrid +":"+ parms.pass}] login.`);
 
   userDao.passCheck(parms)
     .then(rows => {
+      console.log(rows);
       if (rows[0]) {
-//        console.log(rows[0]) ;
+        console.log(rows[0]) ;
         res.json(rows[0]);
-      } else
-        return next(new Error({ message: "not found" }))
+      } else {
+        
+        next(new Error({ message: "not found" }));
+      }
     })
-    .catch((e) => next(e) );
+    .catch((e) => {
+      aqterr(e);
+      next(e);
+    } );
 });
 
 router.post('/logonchk/cp', async function (req, res, next) {

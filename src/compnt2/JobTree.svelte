@@ -3,7 +3,7 @@
 
     import { onMount, tick } from "svelte";
     import { rooturl } from "../aqtstore";
-    import { getAppid } from "../lib/Common.svelte";
+    import { getAppid, aqtConfig } from "../lib/Common.svelte";
 
     // --- 데이터 상태 ---
     let projects = [];
@@ -15,7 +15,7 @@
     let messageAll = [];
 
     // 필터 상태
-    let selectedProject = "1";
+    let selectedProject = "";
     let selectedJob = "";
     let selectedMessageId = "";
 
@@ -63,12 +63,14 @@
         const queryParams = selectedProject ? `?prj_id=${selectedProject}` : "";
 
         try {
-            const jobRes = await fetch(
-                $rooturl + "/common/job/list" + queryParams,
-            );
-            jobs = await jobRes.json();
-
-            if (!isLoad) jobAll = jobs;
+            //const jobRes = await fetch(
+            //    $rooturl + "/common/job/list" + queryParams,
+            //);
+            //jobs = await jobRes.json();
+            jobs = await getAppid();
+            // console.log("##:"+JSON.stringify(jobs));    
+            //if (!isLoad) 
+            jobAll = jobs;
 
             if (!selectedProject) {
                 selectedJob = "";
@@ -148,21 +150,27 @@
             ? projectAll.filter((proj) => proj.PRJ_ID === selectedProject)
             : projectAll;
         const job = selectedJob
-            ? jobAll.filter((job) => job.APP_ID === selectedJob)
+            ? jobAll.filter((job) => job.appid === selectedJob)
             : jobAll;
         const message = selectedMessageId
             ? messageAll.filter((msg) => msg.MSG_ID === selectedMessageId)
             : messageAll;
 
+            // console.log("project : " + JSON.stringify(project));
+            // console.log("job : " + JSON.stringify(job));
+            // console.log("message : " + JSON.stringify(message));
+
         treeData = project.map((proj) => {
             // 현재 프로젝트에 속하고 로드된 업무만 포함
             // selectedProject가 설정된 경우, 해당 프로젝트의 업무만 로드 되었을 가능성이 높음.
-            const projJobs = job.filter((j) => j.PRJ_ID === proj.PRJ_ID); // 속성 이름 확인
+            //const projJobs = job.filter((j) => j.PRJ_ID === proj.PRJ_ID); // 속성 이름 확인
+            const projJobs = job; // 속성 이름 확인
 
             const jobNodes = projJobs.map((job) => {
                 // 전문도 마찬가지
                 const jobMsgs = message.filter(
-                    (m) => m.PRJ_ID === job.PRJ_ID && m.APP_ID === job.APP_ID,
+                    // (m) => m.PRJ_ID === job.PRJ_ID && m.APP_ID === job.APP_ID,
+                    (m) =>  m.APP_ID === job.appid,
                 );
 
                 const children = jobMsgs.map((msg) => ({
@@ -170,18 +178,18 @@
                     name: msg.MSG_KR_NM || msg.messageNameKr,
                     type: "message",
                     projectId: proj.PRJ_ID,
-                    jobId: job.APP_ID,
+                    jobId: job.appid,
                 }));
 
                 // 업무가 선택되었거나, 검색된 전문이 포함되어 있으면 열기
                 const isOpen =
-                    job.APP_ID === selectedJob ||
+                    job.appid === selectedJob ||
                     (selectedMessageId &&
                         children.some((c) => c.id === selectedMessageId));
-
+                // console.log("####: " + job.appid + job.appname)    
                 return {
-                    id: job.APP_ID,
-                    name: job.APPNM,
+                    id: job.appid,
+                    name: job.appname,
                     type: "job",
                     isOpen: isOpen, // 선택된 경우 자동 열기
                     children: children,
@@ -198,6 +206,7 @@
                 children: jobNodes,
             };
         });
+        // console.log(JSON.stringify(treeData));
     }
 
     function toggleNode(node) {
@@ -214,7 +223,7 @@
 
     async function loadGridData(node) {
         isLoading = true;
-
+        // console.log("node: "+ JSON.stringify(node));
         try {
             // JobDataManage와 동일하게 쿼리 파라미터 스타일 사용
             const res = await fetch(
@@ -298,6 +307,11 @@
                         class="border border-gray-300 rounded-sm px-2 py-1 text-sm focus:outline-none focus:border-blue-500 min-w-[120px]"
                     >
                         <option value="">업무 선택</option>
+                        <!--
+                        {#each jobs as job}
+                            <option value={job.APP_ID}>{job.APPNM}</option>
+                        {/each}
+                        -->
                         {#each getAppid() as job}
                             <option value={job.appid}>{job.appname}</option>
                         {/each}

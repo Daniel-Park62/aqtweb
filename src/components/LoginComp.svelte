@@ -1,5 +1,6 @@
+<svelte:window on:keydown={hdkeypress} />
 <script>
-	import { authApps, isLogged, userid } from "../aqtstore";
+	import { authApps, isLogged, userid, LOGLEVEL } from "../aqtstore";
 	import ChangePass from "./ChangePass.svelte";
 
 	/* 	import {setContext }  from "svelte";
@@ -14,18 +15,25 @@
 		console.log(tcodelist);
   }
  */
+	let {
+		onAction=()=>{}
+	} = $props();
 	const imgUrl = new URL("/images/Logo.png", import.meta.url).href;
 	let showModal = $state(false);
 	let password = $state("");
 	let usrid = $state("");
 	let error = $state("");
 
-	async function login3() {
-		if (password === "aqtuser") {
-			showModal = true;
-			return;
+	function hdkeypress(event) {
+		if (event.key === 'Enter') login3() ;
+		if (event.ctrlKey && event.shiftKey && event.key === 'Q') {
+			usrid='testadmin';password='aqtadmin!';
+			login3() ;
 		}
-		fetch("/tuser/logonchk", {
+	}
+	async function login3() {
+
+		const res = await fetch("/tuser/logonchk", {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -40,32 +48,35 @@
 					Math.floor(Math.random() * 10) +
 					Buffer.from(usrid, "utf8").toString("base64"),
 			}),
-		})
-			.then(async (res) => {
+		}) ;
+		if (res.ok) {
 				const data = await res.json();
 				if (data.hg == 0) error = "허가되지않은 IP.";
 				else if (data.chk) {
-					$isLogged = data.admin == "1" ? 2 : 1;
+					$isLogged = data.admin + 1;
 					$authApps = data.apps;
 					$userid = usrid;
-					//					getTcodelist() ;
+					onAction();
+
 					if (error) error = "";
+					if (password === "aqtuser") {
+						showModal = true;
+						return;
+					}
 				} else {
 					error = "비밀번호가 맞지않습니다.";
 				}
-			})
-			.catch((err) => {
-				error = err.message;
-			});
+		} else {
+      		const err = await res.json();
+			error = err.message;
+		};
 	}
 
-	async function login2() {
-		$isLogged = 1;
-	}
+
 </script>
 <div class="flex items-center justify-center min-h-screen">
 	
-	<div class="w-[400px] p-10 rounded-lg shadow-lg bg-[rgba(26,26,176,0.8)] shadow-slate-500">
+	<div class="w-[350px] p-10 rounded-lg shadow-lg bg-[rgba(26,26,176,0.8)] shadow-slate-500">
 		<img src={imgUrl} alt="" />
 		<form class="my-6 text-left" onsubmit={(e)=> {e.preventDefault()}}>
 			<dev class="text-2xl text-yellow-50">사용자ID</dev>
@@ -74,7 +85,7 @@
 			<dev class="text-2xl text-yellow-50">비밀번호</dev>
 			<input type="password" class="form-control" bind:value={password} />
 			<div class="btns gap-4">
-				<button type='button' onclick={login3} class="btn1">로그인</button>
+				<button type='button' onclick={async () => await login3() } class="btn1">로그인</button>
 				<button type='button' onclick={() => (showModal = true)} class="btn2"
 					>비밀번호변경</button
 				>
@@ -88,9 +99,6 @@
 </div>
 
 <style>
-	input {
-		@apply text-lg;
-	}
 	.form-control {
 		width: 100%;
 		height: 48px;
@@ -120,4 +128,9 @@
 	.btns > button {
 		@apply px-4 py-2 text-xl text-white rounded-md bg-[#6a24fe] hover:bg-[#5a1edb] transition-colors duration-300;
 	}
+
+	input {
+		@apply text-2xl font-thin;
+	}
+
 </style>

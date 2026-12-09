@@ -45,7 +45,7 @@ function altercol1(curRow) {
     col1type,
     expr1
   } = curRow;
-
+  document.body.style.cursor = "wait";
   fetch("/aqtSetup/altercol1", {
     method: "PUT",
     headers: {
@@ -67,6 +67,7 @@ function altercol1(curRow) {
     .catch((err) => {
       alert("error:" + err.message);
     });
+  document.body.style.cursor = "auto";
 }
 function altercol2(curRow) {
   let {
@@ -74,6 +75,7 @@ function altercol2(curRow) {
     col2type,
     expr2
   } = curRow;
+  document.body.style.cursor = "wait";
 
   fetch("/aqtSetup/altercol2", {
     method: "PUT",
@@ -96,6 +98,8 @@ function altercol2(curRow) {
     .catch((err) => {
       alert("error:" + err.message);
     });
+  document.body.style.cursor = "auto";
+
 }
 async function getdata() {
   const res = await fetch("/aqtSetup");
@@ -106,4 +110,4 @@ async function getdata() {
   }
 }
 
-export { altercol1,altercol2,getdata, updateConfig } ;
+export { altercol1, altercol2, getdata, updateConfig };

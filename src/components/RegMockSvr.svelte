@@ -1,5 +1,6 @@
 <!-- 모의서버 관리 tmocksvr 테이블 등록 -->
 <script>
+  import { isLogged,LOGLEVEL } from "../aqtstore.js";
   import { onMount, tick } from "svelte";
   const statusnm = { 0: "정지", 1:"대기", 2: "실행중", 3: "오류"};
   let rcnt = $state(0) ;
@@ -16,7 +17,7 @@
   let rdata = $state([{...cols}]);
   let wsocket;
   function updService() {
-    console.log("update", rdata);
+    // console.log("update", rdata);
     const upds = rdata.filter((r) => r.chk && r.pkey != 0) ;
 
     const inss = rdata.filter((r) => r.chk && r.pkey == 0) ;
@@ -114,13 +115,20 @@
     };
 
   }
-
+  function statusReset(rsts ) {
+    // console.log(rsts);
+    rsts.forEach( r => {
+      const frec = rdata.find(or => or.pkey === r.pkey) ;
+      if (frec == undefined) return l
+      frec.status = r.status ;
+      frec.procid = r.procid ;
+    });
+  }
   function wconnect() {
     const socket = new WebSocket('ws://' + window.location.host + '/mock');
     socket.onopen = (e) => { wsocket = socket }
     socket.onmessage = function(event) {
-      alert(event.data);
-      setTimeout(getdata, 3000) ;
+      statusReset(JSON.parse(event.data)) ;
     }
     socket.onerror = function(error) {
       console.log(`[error] ${error.message}`);
@@ -156,10 +164,10 @@
 <main class="h-full">
 
 <div  class="headpan">
-  <button
+  <button disabled={$isLogged < LOGLEVEL.ADMIN}
     onclick={addRow}>추가</button >
-  <button class="btn-delete" onclick={delService}>선택삭제</button>
-  <button class="btn-update" onclick={updService}>선택수정</button>
+  <button disabled={$isLogged < LOGLEVEL.ADMIN} class="btn-delete" onclick={delService}>선택삭제</button>
+  <button disabled={$isLogged < LOGLEVEL.ADMIN} class="btn-update" onclick={updService}>선택수정</button>
   <button class="ml-auto" onclick={getdata}>조회</button>
   <span class="mr-3">{rcnt > 0 ? rcnt.toLocaleString('ko-KR') + ' 건' : ' '}</span>
 </div>

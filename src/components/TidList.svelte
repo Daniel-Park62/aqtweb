@@ -4,29 +4,58 @@
   import { onMount } from "svelte";
   import { getLvlnm } from "../lib/Common.svelte";
   import Trtable from "./Trtable.svelte";
-  // import Modal,{getModal} from '../lib/Modal.svelte';
   import Modal from '../lib/Modal2.svelte';
-  
-  /** @type {{vdisp?: boolean, tcode: any }} */
-  let { vdisp = true, tcode = $bindable() } = $props();
+  let onAction ;
+  /** @type {{vdisp?: boolean, tcode: string, sio_id:string }} */
+  let { vdisp = true, sio_id = "", tcode = $bindable("") } = $props();
   let conds = $state({
-    tcode: "",
-    rcode: "",
-    page: 0,
-    psize: 20,
-    cond: "",
-    uri: "",
-    task: "",
-    apps: "",
-  });
+      tcode: "",
+      rcode: "",
+      page: 0,
+      psize: 20,
+      cond: "",
+      uri: "",
+      task: "",
+      apps: "",
+  })
   let showModal = $state(false);
-
   // let promise = [Promise.resolve([])];
   let rows = $state([]);
+
+  function dbclickRow(e,row,acond  ) { 
+              e.stopPropagation();
+              conds.tcode=row.tcode;
+              conds.cond = acond ;  
+              // conds = {...conds}; 
+              showModal = true; 
+              onAction();
+  }
+
   async function getdata() {
-    const res = await fetch( "/dashboard/list/"+$authApps);
-    rows = await res.json();
-//      console.log(" call dashboard end", promise) ;
+    // const res = await fetch( "/dashboard/list/"+$authApps);
+    // rows = await res.json();
+    document.body.style.cursor = "wait";
+    try {
+      const res = await fetch("/dashboard/list", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({apps:$authApps, sio_id}),
+      });
+      if (res.ok) {
+        rows = await res.json();
+        // console.log("trlist end", rdata) ;
+      } else {
+        const etext = await res.text() || res.statusText ;
+        throw new Error(etext);
+      }
+    } catch (err) {
+      alert("조회오류: " + err.message);
+    } finally {
+      document.body.style.cursor = "auto";
+    }
+
   }
 
   onMount(getdata);
@@ -58,7 +87,6 @@
     getdata();
   });
 </script>
-
 <!-- <div class="w-full overflow-y-auto box-border"> -->
   <table class="max-w-[98%]">
     <thead>
@@ -68,9 +96,9 @@
         <th id='tdate' class='cursor-pointer' onclick={sortdata}>테스트일자</th>
         <th>단계</th>
         <th id='thost' class='cursor-pointer' onclick={sortdata}>대상호스트</th>
-        <th>서비스수</th>
+        <th id='svc_cnt'>서비스수</th>
         <th>패킷건수</th>
-        <th>성공건수</th>
+        <th id='scnt'>성공건수</th>
         <th>실패건수</th>
         <th>실패서비스</th>
         <th>성공율(%)</th>
@@ -83,7 +111,7 @@
       {:then rows} -->
         {#each rows as row}
           <tr tabindex="0" onclick={()=> tcode = row.tcode}
-              ondblclick={()=> { if (!vdisp) return; conds.tcode=row.tcode;conds.page=0; showModal = true; }} >
+              ondblclick={()=> { if (!vdisp) return; conds.tcode=row.tcode;conds.page=0;conds.cond="" ; showModal = true; onAction()}} >
             <td>{row.tcode}</td>
             <td align="left">{row.desc1}</td>
             <td>{row.tdate}</td>
@@ -91,12 +119,12 @@
             <td>{row.thost}</td>
             <td align="right">{row.svc_cnt.toLocaleString("ko-KR")}</td>
             <td align="right">{row.data_cnt.toLocaleString("ko-KR")}</td>
-            <td align="right">{row.scnt.toLocaleString("ko-KR")}</td>
-            <td align="right" ondblclick={()=> { conds.tcode=row.tcode;conds.cond = "sflag='2'"; showModal = true; }} >
+            <td align="right" ondblclick={(e) => {if (!vdisp) return; dbclickRow(e,row,"sflag='1'")} } >{row.scnt.toLocaleString("ko-KR")}</td>
+            <td align="right" ondblclick={(e) => {if (!vdisp) return; dbclickRow(e,row,"sflag='2'")} } >
                 {row.fcnt.toLocaleString("ko-KR")}</td>
             <td align="right">{row.fsvc_cnt.toLocaleString("ko-KR")}</td>
             <td align="right">{row.spct.toFixed(2)}</td>
-            <td align="right">{(row.data_cnt - row.scnt - row.fcnt).toLocaleString("ko-KR")}</td>
+            <td align="right" ondblclick={(e) => {if (!vdisp) return; dbclickRow(e,row,"sflag='0'")} }>{(row.data_cnt - row.scnt - row.fcnt).toLocaleString("ko-KR")}</td>
           </tr>
         {/each}
       <!-- {:catch error}
@@ -107,6 +135,6 @@
 <!-- </div> -->
 {#if vdisp }
   <Modal bind:showModal>
-    <Trtable bind:conds/>
+    <Trtable bind:conds bind:onAction />
   </Modal>
 {/if}

@@ -9,8 +9,14 @@ export default {
     return await aqtdb.query(sql);
   },
 
-  listAll: async () => {
-    const sql = mapper.getStatement(NSPACE, 'tmaster_ListAll');
+  listByTload: async () => {
+    const sql = `SELECT l.tcode, ifnull(desc1,'Not Reg') name, enddate, lvl, thost, tport from (SELECT tcode FROM tloaddata GROUP BY tcode) l 
+                left join vtcase m ON (l.tcode = m.tcode)`;
+    return await aqtdb.query(sql);
+  },
+
+  listAll: async (tid) => {
+    const sql = mapper.getStatement(NSPACE, 'tmaster_ListAll',{ tid });
     // console.log(process.cwd(), sql);
     return await aqtdb.query(sql);
   },

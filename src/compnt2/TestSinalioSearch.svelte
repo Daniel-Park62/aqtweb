@@ -45,7 +45,7 @@
     //////////////////////////////////////////////////////////////////////////////////////////////
     // 컴포넌트 마운트 시 초기 데이터 로드
     onMount(async () => {
-        // await searchProjects();
+        await searchProjects();
         await searchJobs();
 
         loadFlag = true;
@@ -213,11 +213,11 @@
             수행순서: row.SITC_ORD || 0,
             테스트구분:
                 row.TC_GUBUN === "0"
-                    ? "단위테스트"
+                    ? "ORIGIN"
                     : row.TC_GUBUN === "1"
-                      ? "통합테스트"
+                      ? "단위"
                       : row.TC_GUBUN === "2"
-                        ? "성능테스트"
+                        ? "통합"
                         : "",
             작성자: row.TC_WRITER || "",
             작성일자: row.TC_WRTDT || "",

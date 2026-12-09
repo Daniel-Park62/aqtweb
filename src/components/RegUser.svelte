@@ -1,6 +1,6 @@
 <script>
   import { onMount, tick } from "svelte";
-
+  import { isLogged,LOGLEVEL } from "../aqtstore.js";
   let rdata = $state([]);
   let curRow = $state({});
   let ncount = 0;
@@ -19,7 +19,7 @@
     "UserId ",
     "Host",
     "사용자명",
-    "Admin",
+    "사용유형",
     "접근가능업무",
     "등록일",
   ];
@@ -120,9 +120,9 @@
 
 <main class="h-full box-border">
   <div class="headpan ">
-    <button onclick={addRow}>추가</button>
-    <button class="btn-delete" onclick={delUser}>선택삭제</button>
-    <button onclick={updUser}>적용</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} onclick={addRow}>추가</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} class="btn-delete" onclick={delUser}>선택삭제</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} onclick={updUser}>적용</button>
     <button onclick={getdata}>적용취소</button>
   </div>
   <div class="flex-[1_1_0] h-[calc(100%-50px)] w-full overflow-y-auto">
@@ -137,33 +137,38 @@
         </tr>
       </thead>
       <tbody bind:this={tblbody}>
-        {#each rdata as row}
+        {#each rdata as row,ix}
           <tr onclick={() => (curRow = row)}>
             <td><input type="checkbox" bind:checked={row.chk} /></td>
             {#if row.pkey === 0}
               <td
                 tabindex="0"
-                class="usrid"
+                class="usrid w-[10rem]"
                 contenteditable="true"
-                style="width:10rem"
                 bind:textContent={row.usrid}
               ></td>
             {:else}
-              <td class="usrid" style="width:10rem">{row.usrid}</td>
+              <td class="usrid w-[10rem]">{row.usrid}</td>
             {/if}
             <td
-              class="host"
+              class="host w-[15rem]"
               contenteditable
-              style="width:15rem"
               bind:textContent={row.host}
             ></td>
             <td
               contenteditable
-              class="usrdesc"
-              style="width:20%"
+              class="usrdesc w-[20%]"
               bind:textContent={row.usrdesc}
             ></td>
-            <td><input type="checkbox" bind:checked={row.admin} /></td>
+            <!-- <td><input type="checkbox" bind:checked={row.admin} /></td> -->
+            <td class="border align-middle w-72">
+              <div class="w-full flex justify-center items-center  border-0 whitespace-nowrap">
+                <label for="lvl1">조회</label><input id="lvl1" class="radio radio-accent w-6 mr-4" type="radio" name={ix.toString()} bind:group={row.admin} value={0} >
+                <label for="lvl2">Tester</label><input id="lvl2" class="radio radio-accent w-6 mr-4" type="radio" name={ix.toString()} bind:group={row.admin} value={1} >
+                <label for="admin">Admin</label><input id="admin" class="radio radio-accent w-6" type="radio" name={ix.toString()} bind:group={row.admin} value={2} >
+              </div>
+            </td>
+
             <td contenteditable="true" class="apps" bind:textContent={row.apps}
             ></td>
             <td>{row.regdt}</td>
@@ -183,5 +188,9 @@
   }
   div > button {
     @apply w-24
+  }
+
+  div > label {
+    @apply bg-transparent border-none
   }
 </style>

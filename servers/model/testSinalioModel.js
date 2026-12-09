@@ -40,9 +40,9 @@ const jobs = {
 
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (a.SIO_NM LIKE ? OR a.SIO_DESC LIKE ? OR a.SIO_OWNER LIKE ? OR a.SIO_ACTOR LIKE ? OR a.SIO_REQID LIKE ? OR a.SIO_ESTTM LIKE ? OR a.SIO_EXEPHASE LIKE ?)`;
+                query += ` AND (a.SIO_ID LIKE ? OR a.SIO_NM LIKE ? OR a.SIO_DESC LIKE ? OR a.SIO_OWNER LIKE ? OR a.SIO_ACTOR LIKE ? OR a.SIO_REQID LIKE ? OR a.SIO_ESTTM LIKE ? OR a.SIO_EXEPHASE LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
-                params.push(keyword, keyword, keyword,keyword, keyword, keyword,keyword);
+                params.push(keyword, keyword, keyword, keyword,keyword, keyword, keyword,keyword);
             }
             // 순서 정렬
             query += ` ORDER BY a.SIO_ID desc`;
@@ -241,9 +241,13 @@ const jobs = {
 
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (a.desc1 LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.thost LIKE ? OR a.tport LIKE ? or case a.lvl when '0' then 'ORIGIN' when '1' then '단위테스트' when '2' then '통합테스트' when '3' then '정합성' else '기타' end LIKE ?)`;
+                query += ` AND (a.code LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
-                params.push(keyword, keyword, keyword,keyword, keyword, keyword, keyword);
+                params.push(keyword);
+
+                //query += ` AND (a.code LIKE ? OR a.desc1 LIKE ? OR a.TC_WRITER LIKE ? OR a.TC_BUSMGR LIKE ? OR a.TC_ITMGR LIKE ? OR a.thost LIKE ? OR a.tport LIKE ? or case a.lvl when '0' then 'ORIGIN' when '1' then '단위' when '2' then '통합' when '3' then '정합성' else '기타' end LIKE ?)`;
+                //const keyword = `%${req.search_keyword}%`;
+                //params.push(keyword, keyword, keyword, keyword,keyword, keyword, keyword, keyword);
             }
             // 순서 정렬
             query += ` ORDER BY a.code ASC`;
@@ -1568,9 +1572,9 @@ const jobs = {
             
             // Field Search Keyword
             if (req.search_keyword) {
-                query += ` AND (c.desc1 LIKE ? OR case c.lvl when '0' then 'ORIGIN' when '1' then '단위테스트' when '2' then '통합테스트' when '3' then '정합성' else '기타' end LIKE ? OR c.TC_WRITER LIKE ? OR c.TC_BUSMGR LIKE ? OR c.TC_ITMGR LIKE ? OR c.thost LIKE ? OR c.tport LIKE ? OR a.SITC_ORD LIKE ? OR a.SITC_STDT LIKE ? OR a.SITC_EDDT LIKE ? OR a.SITC_DURTM LIKE ? OR case a.SITC_RESULT when '1' then '정상' else '실패' end LIKE ?)`;
+                query += ` AND (a.TC_ID LIKE ? OR c.desc1 LIKE ? OR case c.lvl when '0' then 'ORIGIN' when '1' then '단위' when '2' then '통합' when '3' then '정합성' else '기타' end LIKE ? OR c.TC_WRITER LIKE ? OR c.TC_BUSMGR LIKE ? OR c.TC_ITMGR LIKE ? OR c.thost LIKE ? OR c.tport LIKE ? OR a.SITC_ORD LIKE ? OR a.SITC_STDT LIKE ? OR a.SITC_EDDT LIKE ? OR a.SITC_DURTM LIKE ? OR case a.SITC_RESULT when '1' then '정상' else '실패' end LIKE ?)`;
                 const keyword = `%${req.search_keyword}%`;
-                params.push(keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword);
+                params.push(keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword, keyword);
             }
             // 순서 정렬
             query += ` ORDER BY a.SITC_ID desc`;

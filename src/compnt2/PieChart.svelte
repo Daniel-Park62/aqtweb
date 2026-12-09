@@ -16,7 +16,7 @@
   let marginLegend = {
     id: "marginLegend",
     beforeInit(chart, legend, options) {
-      console.log(chart.legend.fit);
+      // console.log(chart.legend.fit);
       const fitValue = chart.legend.fit;
 
       chart.legend.fit = function fit() {
@@ -144,9 +144,9 @@
     var TEST_TOT = 0;
     var TEST_COMPLETE = 0;
     var TEST_ERROR = 0;
-    console.log(rdata.dash);
+    // console.log(rdata.dash);
     rdata.dash.forEach((element) => {
-      console.log("element.TRANS_TOT:" + element.TRANS_TOT);
+      // console.log("element.TRANS_TOT:" + element.TRANS_TOT);
       TRANS_TOT += element.TRANS_TOT;
       TRANS_COMPLETE += element.TRANS_COMPLETE;
       TRANS_ERROR += element.TRANS_ERROR;
@@ -163,7 +163,7 @@
     config.options.plugins.title.text = (title === undefined ? "" : title) + " 대상 " + TRANS_TOT.toLocaleString() + "건";
     }
     config.data.datasets[0].data = datas;
-    console.log("datas: " + datas);
+    // console.log("datas: " + datas);
     chartx.update();
   }
 

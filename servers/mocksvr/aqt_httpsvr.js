@@ -6,9 +6,8 @@ import cors from 'cors';
 import mLog from '../lib/aqtLogger.js';
 const logger = mLog.child({ label: "httpsvr" });
 
-import {getCon} from '../db/db_con1.js';
 import tmocksvrDao from '../dao/tmocksvrDao.js';
-
+let svrnm ;
 const port = process.argv[2] ?? 10003;
 const svrno = process.argv[3] ?? 0;
 
@@ -62,14 +61,11 @@ app.listen(port, () => {
 
 async function update_status(svrno) {
     try {
-            const con = await getCon();
-            const rows = await con.query(`select svrnm from tmocksvr where pkey=?; update tmocksvr set status=2,procid=? where pkey=?`,[svrno,process.pid, svrno]) ;
-            if (rows[0][0]?.svrnm) {
-                svrnm = rows[0][0].svrnm 
-                logger.info(`${svrnm} 서버 port:${port} start`) ;
-            }
-            con.end();
-        
+        const row = await tmocksvrDao.statusUpd(svrno,2,process.pid) ;
+        if (row[0].svrnm) {
+            svrnm = row[0].svrnm 
+            logger.info(`${svrnm} 서버 port:${port} start`) ;
+        }
     } catch (error) {
         logger.error(error.message);
     }
@@ -77,8 +73,7 @@ async function update_status(svrno) {
 async function endfunc() {
     if (svrno > 0) {
         try {
-            const con = await getCon() ;
-            await con.query(`update tmocksvr set status=0 where pkey=?`,[svrno]) ;
+            await tmocksvrDao.statusUpd(svrno,0) ;
             logger.info(`${svrnm} 서버종료`);
     
         } catch (error) {
@@ -92,4 +87,4 @@ async function endfunc() {
 
 process.on('SIGINT', endfunc);
 process.on('SIGTERM', endfunc);
-process.on('uncaughtException', (err) => { endfunc(); logger.error(err.message) });
+process.on('uncaughtException', (err) => { logger.error(err.message);endfunc();  });

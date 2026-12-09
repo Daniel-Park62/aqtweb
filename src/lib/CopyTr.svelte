@@ -1,10 +1,9 @@
 
 <script>
-  import { onMount } from "svelte";
-  
+    import { getColInfo } from "../lib/Common.svelte";
   let tlist_org = $state([]);
   
-  let { showCopyTr = $bindable(false) , selcode, tlist } = $props();
+  let { showCopyTr = $bindable(false) , selcode, tlist, ocond='' } = $props();
   let dialog; 
   let conds = $state({
     srccode: '',
@@ -18,6 +17,7 @@
 
   async function createTr() {
     rmsg = ">>> 작업중..." + JSON.stringify(conds) ;
+    document.body.style.cursor = "wait";
     const res = await fetch("/tmaster/copyTr", {
       method: "POST",
       headers: {
@@ -25,6 +25,7 @@
       },
       body: JSON.stringify(conds),
     });
+    document.body.style.cursor = "auto";
     if (res.ok) {
       rdata = await res.json();
       rmsg = rdata[0].v_msg ;
@@ -38,17 +39,19 @@
 
   }
 
-  onMount(async () => {
+  (async () => {
 
     const reso = await fetch( "tloaddata/getcodes" ) ;
     tlist_org = await reso.json(); 
-    tlist_org.push({tcode:'%',sdate:'ALL'});
+    tlist_org.unshift({tcode:'%',sdate:'ALL'});
 
-  });
+  })();
+  
   $effect(() => {
     if (dialog && showCopyTr) { 
       conds.srccode = selcode ;
       conds.dstcode = selcode ;
+      conds.cond = ocond ;
       dialog.showModal();
     }
   });
@@ -75,11 +78,13 @@
   </span>
   <!-- svelte-ignore a11y_label_has_associated_control -->
   <div class="item in_label">URI or 서비스:</div><input class="item in_value" bind:value={conds.uri}/>
-  <div class="item in_label">서비스별 건수:</div><input class="item in_value" type="number" bind:value={conds.cnt}/>
-  <div class="item in_label">기타조건:</div><textarea rows="3" class="item in_value" style="grid-column: 2 / span 2;" bind:value={conds.cond}></textarea>
+  <div class="item in_label">인터페이스별 건수:</div><input class="item in_value" type="number" bind:value={conds.cnt}/>
+  <div class="item in_label">기타조건:</div><textarea title={getColInfo('# t.칼럼명 접두어 사용 #')} rows="3" class="item in_value" style="grid-column: 2 / span 3;" bind:value={conds.cond}></textarea>
 </div>
 <p>** 작업정보 **</p>
-<p> {rmsg}</p>
+<div class="flex-col">
+  <span class="h-auto whitespace-normal max-w-[500px]">{rmsg}</span>
+</div>
 <hr>
 <div class="flex justify-center gap-2 m-2 p-2 shadow">
   <button onclick={createTr}>데이터생성</button>
@@ -94,7 +99,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 
 .items {
     display:grid;
-    grid-template-columns: 8rem 1fr 8rem 1fr;
+    grid-template-columns: 8rem 1fr 12rem 1fr;
     gap: 10px 20px;
     align-content: start; 
     background-color:rgb(160, 185, 187);
@@ -110,6 +115,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
     border: 1px solid silver;
     border-radius: 2px;
     padding: 2px;
+    width: 100%;
   }
   .in_label {
     text-align: end;

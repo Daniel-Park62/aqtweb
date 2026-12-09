@@ -1,47 +1,62 @@
 <script>
-
   import DetailTR from "../lib/DetailTR.svelte";
+  import DetailTR2 from "../lib/DetailTR2.svelte";
+  import { authApps,RSP_RST_DSCD } from "../aqtstore.js";
+
+  let col1 = $state(""),
+    col2 = $state("");
+
+  fetch("/trlist/config")
+    .then((res) => res.json())
+    .then((r) => {
+      if (r?.col1) col1 = r.col1;
+      if (r?.col2) col2 = r.col2;
+      //  console.log(r, col1, col2);
+    })
+    .catch((err) => console.error(err));
 
   let vid = $state("none");
   let pid = $state(0);
   let parr = $state([]);
   let pidx = $state(0);
-  /** @type {{tcode?: string}} */
-  let { tcode = "" } = $props();
-  let conds = $state({
-    tcode: "",
-    page: 0,
-    psize: 20,
-    cond: "",
-    uri: "",
-  });
-
+  let vid2 = $state("none");
+  let pid2 = $state(0);
+  let parr2 = $state([]);
+  let pidx2 = $state(0);
+  let {
+    onAction = $bindable(),
+    conds = $bindable({
+      tcode: "",
+      rcode: "",
+      page: 0,
+      psize: 20,
+      cond: "",
+      uri: "",
+      task: "",
+      apps: "",
+      sortby: "",
+    }),
+  } = $props();
   //  let rdata = Promise.resolve([]);
   let rdata = $state([]);
+  let rhist = $state([]);
+  let sortby = "";
 
   let pg = $derived(conds.page + 1);
 
-
   let selectedRowIds = [];
 
-  function handleRowClick(event) {
-    const rowId = event.detail.row.pkey;
-    if (selectedRowIds.includes(rowId)) {
-      selectedRowIds = selectedRowIds.filter((id) => id !== rowId);
-    } else {
-      selectedRowIds = [rowId, ...selectedRowIds].slice(0, 2);
-    }
-  }
   let loading = false;
   async function getTRlist() {
-    if (conds.tcode !== tcode) conds.page = 0;
-    conds.tcode = tcode;
+    if (loading) return;
     if (conds.tcode == undefined) return [];
-    if (loading) return ;
-    loading = true ;
+    conds.apps = $authApps;
+    conds.sortby = sortby;
+    loading = true;
+
     // pg = conds.page + 1;
-    rdata=[];
-    // await tick() ;
+    rdata = [];
+    rhist = [];
     try {
       document.body.style.cursor = "wait";
       const res = await fetch("/tloaddata", {
@@ -56,22 +71,38 @@
       } else {
         throw new Error(res.statusText);
       }
-    } catch(err) {
+    } catch (err) {
       alert("데이터 조회 중 오류가 발생했습니다: " + err.message);
     } finally {
-      loading = false ;
-      document.body.style.cursor = "default";
+      loading = false;
+      document.body.style.cursor = "auto";
     }
-
   }
 
-  $effect(() => { if (pg) getTRlist() } );
+async function getTRHist(id) {
 
+    // pg = conds.page + 1;
+    rhist = [];
+    // await tick() ;
+    try {
+      document.body.style.cursor = "wait";
+      const res = await fetch("/tloaddata/testHistory/"+id);
+      if (res.ok) {
+        rhist = await res.json();
+      }
+    } catch (err) {
+      alert("데이터 조회 중 오류가 발생했습니다: " + err.message);
+    } finally {
+      document.body.style.cursor = "auto";
+    }
+  }
+
+  onAction = getTRlist;
 </script>
 
 <div class="flex flex-col h-full">
-  <div class="headpan my-1 mr-1"> 
-    <span >
+  <div class="headpan my-1 mr-1">
+    <span>
       Page <input
         type="number"
         min="1"
@@ -79,9 +110,11 @@
         bind:value={pg}
         onchange={() => {
           conds.page = pg - 1;
+          getTRlist();
         }}
       />
-      Page크기 <input
+      Page크기
+      <input
         type="number"
         min="1"
         class="w-16 text-center"
@@ -92,6 +125,7 @@
     <button
       onclick={() => {
         conds.page++;
+        getTRlist();
       }}
     >
       Next &gt;</button
@@ -100,60 +134,129 @@
       <button
         onclick={() => {
           conds.page--;
+          getTRlist();
         }}
       >
         &lt; Prev
-
       </button>
     {/if}
+    <span>
+      정렬 : <input
+        placeholder="o_stime"
+        class="w-[20rem]"
+        type="search"
+        bind:value={sortby}
+      />
+    </span>
   </div>
-  <div class="h-[85vh] w-full overflow-y-auto [scrollbar-gutter:stable]">
-    <table class="w-[98%] table-fixed">
+  <div class="flex-[4_1_0] h-full w-full overflow-auto [scrollbar-gutter:stable]">
+    <table class="w-[130%] table-fixed">
       <thead>
         <tr>
-          <th class="w-24">ID</th>
-          <th class="w-36 ">송신시간</th>
-          <th class="w-16">소요시간</th>
+          {#if conds.tcode == "%"}<th class="w-[10ch]">TID</th>{/if}
+          <th class="w-[12ch]">ID</th>
+          <th class="w-[20ch]">송신시간</th>
+          <th class="w-16">elapsed</th>
           <th class="w-16">Method</th>
-          <th>URI</th>
+          <th class="w-[18ch]">URI</th>
+          <th class="w-[12ch]">거래코드</th>
+          <th class="w-[33ch]">GID</th>
+          <th class="w-[15ch]">인터페이스</th>
+          {#if col1 > ""} <th class="w-[10ch]">{col1}</th>{/if}
           <th class="w-14">크기</th>
-          <th class="w-[40%]">응답데이터</th>
-          <th class="w-14">Port</th>
+          <th>응답데이터</th>
         </tr>
       </thead>
       <tbody>
         {#await rdata}
           <template>...조회중</template>
-        {:then rows} 
-        {#each rows as row, i (row.pkey)}
-          <tr tabindex="0"
-            class={row.sflag}
-            ondblclick={() => {
-              pid = row.pkey;
-              parr = rows.map(e => e.pkey) ;
-              pidx = i ;
-              vid = "block";
-            }}
-          >
-            <td class="id"><strong><em>{row.pkey}</em></strong></td>
-            <td class="break-all">{row.stime}</td>
-            <td class="text-right">{row.elapsed}</td>
-            <td class="method">{row.method === null ? "" : row.method}</td>
-            <td class="uri">{row.uri}</td>
-            <td class="text-right"
-              >{row.rlen.toLocaleString("ko-KR")}</td
+        {:then rows}
+          {#each rows as row, i (row.pkey)}
+            <tr
+              tabindex="0"
+              class={row.tcnt > 0 ? "tested" : ""} 
+              onclick={() => {
+                getTRHist(row.pkey);
+              }}
+              ondblclick={() => {
+                pid = row.pkey;
+                parr = rows.map((e) => e.pkey);
+                pidx = i;
+                vid = "block";
+              }}
             >
-            <td class="rdata text-left">{row.수신데이터 === null ? "" : row.rdata}</td>
-            <td>{row.dstport}</td>
-
-          </tr>
-        {/each}
-
-        {/await} 
+              {#if conds.tcode == "%"}<td>{row.tcode}</td>{/if}
+              <td><em>{row.pkey}</em></td>
+              <td class="break-all" title={row.stime + " - " + row.rtime}
+                >{row.stime.slice(0, -5)}</td
+              >
+              <td class="text-right">{row.elapsed.toLocaleString()}</td>
+              <td>{row.method === null ? "" : row.method}</td>
+              <td>{row.uri}</td>
+              <td>{row.tran_cd}</td>
+              <td title={row.org_glbl_id}>{row.glbl_id}</td>
+              <td>{row.intf_id}</td>
+              {#if col1 > ''}<td>{RSP_RST_DSCD[row.col1]}</td>{/if}
+              <td class="text-right">{row.rlen.toLocaleString("ko-KR")}</td>
+              <td class="text-left">{row.수신데이터 === null ? "" : row.rdata}</td>
+            </tr>
+          {/each}
+        {/await}
       </tbody>
     </table>
   </div>
-
+  {#if rhist.length > 0}
+  <div class="text-left">* {rhist.length} 회 테스트 수행됨</div>
+  <div class="flex-[1_1_0] h-full w-full overflow-auto [scrollbar-gutter:stable]">
+    <table class="w-[130%] table-fixed">
+      <thead>
+        <tr>
+          {#if conds.tcode == "%"}<th class="w-[8ch]">TID</th>{/if}
+          <th class="w-[6ch]">JobID</th>
+          <th class="w-[12ch]">대상</th>
+          <th class="w-[24ch]">송신시간</th>
+          <th class="w-[8ch]">소요시간</th>
+          <th class="w-[5ch]">Status</th>
+          <th class="w-[10ch]">응답코드</th>
+          <th class="w-[8ch]">크기</th>
+          <th class="text-left">응답데이터</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each rhist as rw , i }
+          <tr tabindex="0"  
+            ondblclick={(e) => {
+                e.stopPropagation();
+                parr2 = rhist.map((k) => ( { pkey:k.pkey, jobid:k.jobid }  ) ) ;
+                vid2 = "block";
+                pidx2 = i;
+                pid2 = parr2[i];
+              }}
+           >
+        {#if conds.tcode == "%"}<td>{rw.tcode}</td>{/if}
+        <td>{rw.jobid}</td>
+        <td>{rw.tlabel}</td>
+        <td>{rw.stime}</td>
+        <td>{rw.svctime}</td>
+        <td>{rw.rcode}</td>
+        <td>{RSP_RST_DSCD[rw.col1]}</td>
+        <td>{rw.rdata.length.toLocaleString('ko-KR')}</td>
+        <td>{rw.rdata}</td>
+        </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+  {/if}
 </div>
-<DetailTR bind:vid pid={pid} parr={parr} bind:pidx origin="org"/>
-
+{#if vid === 'block'}
+<DetailTR bind:vid {pid} {parr} bind:pidx origin="org" />
+{/if}
+{#if vid2 === 'block'}
+<DetailTR2 bind:vid2 {pid2} {parr2} bind:pidx2 />
+{/if}
+<style>
+  .tested {
+    @apply font-bold text-blue-900 ;
+  }
+</style>

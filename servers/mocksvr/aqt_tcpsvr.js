@@ -1,36 +1,40 @@
 #!/usr/bin/env node
 // tcp 기본서버 
 import Net from 'net';
-import mLog from '../lib/aqtLogger.js';
-const logger = mLog.child({ label: "tcpsvr" });
-import {getCon} from '../db/db_con1.js';
+import logger from '../lib/aqtLogger.js';
+const logLabel = {label:'tcpsvr'};
 import tmocksvrDao from '../dao/tmocksvrDao.js';
 const port = process.argv[2] ?? 10002;
 const svrno = process.argv[3] ?? 0;
 
 if (svrno) {
-    const originalWrite = process.stdout.write;
+    const orgOut = process.stdout.write;
+    const orgErr = process.stderr.write;
 
     // stdout.write 가로채기
-    process.stdout.write = process.stderr.write = function (chunk, encoding, callback) {
-        tmocksvrDao.saveLogs(svrno, chunk.toString());
-        return originalWrite.apply(process.stdout, arguments);
+    process.stdout.write = function (chunk, encoding, callback) {
+        tmocksvrDao.saveLogs(svrno, chunk.trim());
+        return orgOut.apply(process.stdout, arguments);
+    };
+    process.stderr.write = function (chunk, encoding, callback) {
+        tmocksvrDao.saveLogs(svrno, chunk.trim());
+        return orgErr.apply(process.stdout, arguments);
     };
 }
 const server = new Net.Server();
-let con, svrnm ;
+let svrnm = `Port:${port} `;
 
-server.listen(port, function() {
+server.listen(port,'0.0.0.0', function() {
     if (svrno > 0 ) update_status(svrno) ;
-    else logger.info(`Server listening on Port:${port}`);
+    else logger.info(`Server listening on Port:${port}`,logLabel);
 });
 
 server.on('connection', function(socket) {
-    logger.info('A new connection has been established.');
+    logger.info('A new connection has been established.',logLabel);
 
     // The server can also receive data from the client by reading from its socket.
     socket.on('data', function(chunk) {
-        logger.info(`Data received from client: ${chunk.toString()}`);
+        logger.info(`Data received from client: ${chunk.toString()}`,logLabel);
 		socket.write('ok');
 		socket.write(chunk);
     });
@@ -43,40 +47,38 @@ server.on('connection', function(socket) {
 
     // Don't forget to catch error, for your own sake.
     socket.on('error', function(err) {
-        logger.error(err.message);
+        logger.error(err.message,logLabel);
     });
 });
 
 async function update_status(svrno) {
     try {
-            const con = await getCon();
-            const rows = await con.query(`select svrnm from tmocksvr where pkey=?; update tmocksvr set status=2,procid=? where pkey=?`,[svrno,process.pid, svrno]) ;
-            if (rows[0][0]?.svrnm) {
-                svrnm = rows[0][0].svrnm 
-                logger.info(`${svrnm} 서버 port:${port} start`) ;
+            const row = await tmocksvrDao.statusUpd(svrno,2,process.pid) ;
+            if (row[0].svrnm) {
+                svrnm = row[0].svrnm 
+                logger.info(`${svrnm} 서버 port:${port} start`,logLabel) ;
             }
-            con.end();
         
     } catch (error) {
-        logger.error(error.message);
+        logger.error(error.message,logLabel);
     }
 }
 async function endfunc() {
+    logger.info(`${svrnm} 서버종료`,logLabel);
     if (svrno > 0) {
         try {
-            const con = await getCon() ;
-            await con.query(`update tmocksvr set status=0 where pkey=?`,[svrno]) ;
-            logger.info(`${svrnm} 서버종료`);
+            await tmocksvrDao.statusUpd(svrno,0) ;
     
         } catch (error) {
-            logger.error(error.message);
-        }
-    } else {
-        logger.info(`Port:${port} 서버종료`);
-    }
+            logger.error(error.message,logLabel);
+        } 
+
+    } 
+    await server.close() ;
     process.exit(0);
+    
 }
 
 process.on('SIGINT', endfunc);
 process.on('SIGTERM', endfunc);
-process.on('uncaughtException', (err) => { endfunc(); logger.error(err.message) });
+process.on('uncaughtException', (err) => { logger.error(err.message,logLabel);endfunc();  });

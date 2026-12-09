@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import * as tprog from "../reqlib/taqtprog";
   import Modal from "../lib/Modal2.svelte";
+  import { isLogged ,LOGLEVEL} from "../aqtstore.js";
   const pgbm = { 1:"테스트전",2:"요청전",3:"응답후",4:"테스트후" } ;
   let rcnt = $state(0);
   const cols = {
@@ -74,9 +75,9 @@
 
 <main class="h-full">
   <div class="headpan w-[98%]">
-    <button onclick={addRow}>추가</button>
-    <button class="btn-delete" onclick={erase}>선택삭제</button>
-    <button class="btn-update" onclick={save}>선택수정</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} onclick={addRow}>추가</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} class="btn-delete" onclick={erase}>선택삭제</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN} class="btn-update" onclick={save}>선택수정</button>
     <button class="ml-auto" onclick={getdata}>조회</button>
     <span class="mr-3"
       >{rcnt > 0 ? rcnt.toLocaleString("ko-KR") + " 건" : " "}</span

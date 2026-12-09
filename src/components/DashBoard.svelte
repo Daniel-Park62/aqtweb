@@ -10,6 +10,7 @@
     Legend,
     ArcElement,
     CategoryScale,
+    Colors,
   } from "chart.js";
 
   ChartJS.register(
@@ -43,11 +44,11 @@
 
       ctx.fillText(ltext, textX, textY);
       // console.log("espnVal", espnVal, textX, textY) ;
+      let totc = (chart.data.datasets[0].data[0] * 100) /
+          (chart.data.datasets[0].data[0] + chart.data.datasets[0].data[1]) || 0 ;
+       
       const espnVal =
-        (
-          (chart.data.datasets[0].data[0] * 100) /
-          (chart.data.datasets[0].data[0] + chart.data.datasets[0].data[1])
-        ).toFixed(2) + "%";
+        totc.toFixed(2) + "%";
       if (espnVal) {
         textX = Math.round((width - ctx.measureText(espnVal).width) / 2);
         ctx.font = "bold 16px sans-serif";
@@ -63,11 +64,10 @@
     const vsum =
       ctx.chart.data.datasets[0].data[0] + ctx.chart.data.datasets[0].data[1];
     if (v === 0 || (v * 100) / vsum < 5) return "";
-
+    // console.log(ctx.dataIndex, ctx.chart.data.labels[ctx.dataIndex]);
     return (
       ctx.chart.data.labels[ctx.dataIndex].padStart(7, " ") +
-      v.toLocaleString().padStart(6, " ") +
-      " 건"
+      (ctx.dataIndex < 2 ? v.toLocaleString().padStart(6, " ") + " 건" : "")
     );
   };
 
@@ -83,7 +83,7 @@
         display: false,
       },
       tooltip: {
-        enabled: false,
+        enabled: true,
       },
       title: {
         display: true,
@@ -112,7 +112,7 @@
     labels: ["수행서비스\n", "미수행서비스\n"],
     datasets: [
       {
-        data: [300, 50],
+        data: [300, 50,1],
         backgroundColor: ["#ed487f", "#46BFBD", "#FDB45C"],
         hoverBackgroundColor: ["#FF5A5E", "#5AD3D1", "#FFC870"],
         circumference: 180, // 도넛 반 자르기
@@ -124,19 +124,15 @@
   };
   const data2 = structuredClone(data); // JSON.parse(JSON.stringify(data)) ;
   data2.clabel = "테스트성공률";
-  data2.labels = ["성공건수\n", "실패건수\n"];
-  data2.datasets[0].backgroundColor = ["#F7464A", "#8BE8E7"];
+  data2.labels = ["성공건수\n", "실패건수\n","테스트미수행"];
+  data2.datasets[0].backgroundColor = ["#F7464A", "#8BE8E7","#c0c0c0"];
   const data3 = structuredClone(data); // JSON.parse(JSON.stringify(data));
   const data4 = structuredClone(data2); // JSON.parse(JSON.stringify(data));
   const options2 = JSON.parse(JSON.stringify(options));
   options2.plugins.title.text = "[ 테스트성공률 ]";
   options2.plugins.datalabels.formatter = formatf;
 
-  let tick = 0;
-  // $: getdata(tick);
-
   let tcode="";
-  let svccnt = 999;
   let datas = {
     svccnt: 0,
     rows: [
@@ -160,17 +156,18 @@
       // console.log(datas) ;
 
     // if (res.ok) {
-      data.datasets[0].data[0] = datas.rows[0].svc_cnt * 1;
-      data.datasets[0].data[1] = datas.svccnt - datas.rows[0].svc_cnt * 1;
+      data.datasets[0].data[0] = datas.rows[0].svc_acnt * 1;
+      data.datasets[0].data[1] = datas.svccnt - datas.rows[0].svc_acnt * 1;
 
       data2.datasets[0].data[0] = datas.rows[0].scnt * 1;
-      data2.datasets[0].data[1] =
-        datas.rows[0].data_cnt * 1 - datas.rows[0].scnt * 1;
-      data3.datasets[0].data[0] = datas.rows[1].svc_cnt * 1;
-      data3.datasets[0].data[1] = datas.svccnt - datas.rows[1].svc_cnt * 1;
+      data2.datasets[0].data[1] = datas.rows[0].fcnt * 1;
+        // datas.rows[0].data_cnt * 1 - datas.rows[0].scnt * 1;
+      if (datas.rows.length < 2) datas.rows[1] = {svc_acnt:0, scnt:0,fcnt:0} ;
+      data3.datasets[0].data[0] = datas.rows[1].svc_acnt * 1;
+      data3.datasets[0].data[1] = datas.svccnt - datas.rows[1].svc_acnt * 1;
       data4.datasets[0].data[0] = datas.rows[1].scnt * 1;
-      data4.datasets[0].data[1] =
-      datas.rows[1].data_cnt * 1 - datas.rows[1].scnt * 1;
+      data4.datasets[0].data[1] = datas.rows[1].fcnt * 1;
+      // datas.rows[1].data_cnt * 1 - datas.rows[1].scnt * 1;
     }
     socket.onerror = function(error) {
       console.log(`[error] ${error.message}`);
@@ -183,8 +180,8 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<main class="h-full w-full box-border flex flex-col overflow-hidden">
-  <div class="flex-[0_0_1] flex gap-2 m-2 justify-center">
+<main class="h-full w-full box-border flex flex-col ">
+  <div class="flex-none flex gap-2 m-2 justify-center overflow-hidden">
     <div class="subm">
       <div class="cap">단위테스트</div>
       <div class="items ">
@@ -207,7 +204,8 @@
         </div>
       </div>
     </div>
-    <img class=" w-10 cursor-pointer" onclick={()=>tick+=1} src="/images/refresh.svg" alt="새로고침" />
+    <!-- <img class=" w-10 cursor-pointer" onclick={() => getdata() } src="/images/refresh.svg" alt="새로고침" /> -->
+    <img class=" w-10 cursor-pointer"  /> 
     <div class="subm">
       <div class="cap">통합테스트</div>
       <div class="items">
@@ -231,7 +229,7 @@
       </div>
     </div>
   </div>
-  <div class="flex-1 overflow-y-auto ml-2 w-full rounded"><TidList bind:tcode={tcode}/></div>
+  <div class="flex-[1_1_0] overflow-auto ml-2 w-full rounded"><TidList bind:tcode={tcode}/></div>
 </main>
 
 <style>

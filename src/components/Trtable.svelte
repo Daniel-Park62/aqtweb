@@ -1,29 +1,28 @@
+
 <script lang="ts">
-  import { authApps, userid } from "../aqtstore.js";
+  import { authApps, userid, isLogged, LOGLEVEL, RSP_RST_DSCD } from "../aqtstore.js";
   import DetailTR from "../lib/DetailTR.svelte";
   import { onMount, tick } from "svelte";
 
-  const columns = [
-    "ID",
-    "송신시간",
-    "소요시간",
-    "Method",
-    "URI",
-    "Status",
-    "수신크기",
-    "수신데이터",
-    "Port",
-    "APID",
-    "",
-    "",
-  ];
+  let col1 = $state(""),
+      col2 = $state("");
+
+  fetch("/trlist/config")
+    .then((res) => res.json())
+    .then((r) => {
+      if (r?.col1) col1 = r.col1;
+      if (r?.col2) col2 = r.col2;
+      //  console.log(r, col1, col2);
+    })
+    .catch((err) => console.error(err));
+
   let vid = $state("none");
   let pid = $state(0);
   let parr = $state([]);
   let pidx = $state(0);
 
   /** @type {{conds?: any}} */
-  let {
+  let { onAction = $bindable(),
     conds = $bindable({
       tcode: "",
       rcode: "",
@@ -36,7 +35,7 @@
     }),
   } = $props();
 
-  let sortby = $state("");
+  let sortby = "";
   let rdata = $state([]);
   let pg = $derived(conds.page + 1);
 
@@ -66,22 +65,13 @@
         alert("error:" + err.message);
       });
   }
-
-  onMount(() => {
-    fetch("/trlist/config")
-      .then((res) => res.json())
-      .then((r) => {
-        if (r.col1) columns[10] = r.col1;
-        if (r.col2) columns[11] = r.col2;
-        // console.log(r, columns);
-      })
-      .catch((err) => console.error(err));
-    // promise = Promise.resolve(tcodelist) ;
-  });
+  
   let loading = false;
 
   async function getTRlist() {
     if (loading) return;
+    if (conds.tcode == undefined) return [];
+
     loading = true;
 
     // pg = conds.page + 1;
@@ -102,12 +92,13 @@
         rdata = await res.json();
         // console.log("trlist end", rdata) ;
       } else {
-        throw new Error(res.statusText);
+        const etext = await res.text() || res.statusText ;
+        throw new Error(etext);
       }
     } catch (err) {
-      alert("데이터 조회 중 오류가 발생했습니다: " + err.message);
+      alert("조회오류: " + err.message);
     } finally {
-      document.body.style.cursor = "default";
+      document.body.style.cursor = "auto";
       loading = false;
     }
   }
@@ -136,33 +127,33 @@
       document.body.removeChild(anchorElement); // cleanup - 쓰임을 다한 a 태그 삭제
       window.URL.revokeObjectURL(downloadUrl); // cleanup - 쓰임을 다한 url 객체 삭제
     } else {
-      const err = await res.json() ;
+      const err = await res.json();
       // throw new Error(res.statusText);
-      alert("다운로드 중 오류가 발생했습니다\n" + err.message) ;
+      alert("다운로드 중 오류가 발생했습니다\n" + err.message);
     }
   }
 
-  $effect(() => {
-    if (conds.tcode > " ") {
-      getTRlist();
-    }
-  });
+  function hdkeypress(event) {
+		if (event.key === 'Enter') getTRlist() ;
+	}
+
+  onAction = getTRlist;
 </script>
 
 <div class="flex flex-col h-full w-full border-0">
   <div class="flex-none headpan my-1">
     <span>
-      Page :<input
+      Page <input
         type="number"
         min="1"
         class="w-16 text-center"
         bind:value={pg}
         onchange={() => {
           conds.page = pg - 1;
-          conds = { ...conds };
+          getTRlist();
         }}
       />
-      Page크기 :<input
+      Page크기 <input
         type="number"
         min="1"
         class="w-16 text-center"
@@ -173,7 +164,7 @@
     <button
       onclick={() => {
         conds.page++;
-        conds = { ...conds };
+        getTRlist();
       }}
     >
       Next &gt;</button
@@ -182,7 +173,7 @@
       <button
         onclick={() => {
           conds.page--;
-          conds = { ...conds };
+          getTRlist();
         }}
       >
         &lt; Prev
@@ -190,24 +181,21 @@
     {/if}
     <span>
       정렬 : <input
-        onkeyup={(e) => {
-          if (e.key == "Enter") getTRlist();
-        }}
         placeholder="o_stime"
         class="w-[20rem]"
         type="text"
         bind:value={sortby}
-      /></span
-    >
-    <div style="margin-left: auto">
-      <button onclick={reSend}>재전송</button>
+      />
+    </span>
+    <div class="ml-auto">
+      <button disabled={$isLogged < LOGLEVEL.USER2 } onclick={reSend}>재전송</button>
       <button class="btn-excel" onclick={getDownLoad}>CSV</button>
     </div>
   </div>
   <div
-    class="flex-[1_1_0] h-full w-full overflow-y-auto [scrollbar-gutter:stable] p-2"
+    class="flex-[1_1_0] h-full w-full overflow-auto [scrollbar-gutter:stable] p-2"
   >
-    <table class="max-w-[98%]">
+    <table class="w-[130%] table-fixed">
       <thead>
         <tr>
           <th class="w-10"
@@ -220,17 +208,20 @@
               }}
             /></th
           >
+          {#if conds.tcode == '%'}<th class="w-[10ch]">TID</th>{/if}
           <th class="w-[12ch]">ID</th>
           <th class="w-[19ch]">송신시간</th>
-          <th>소요시간</th>
-          <th>Method</th>
+          <th class="w-[4rem]">elapsed</th>
+          <th class="w-[4rem]">Method</th>
           <th class="w-[20ch]">URI</th>
-          <th>Status</th>
-          <th>응답크기</th>
+          <th class="w-[3rem]">Status</th>
+          <th class="w-[12ch]">거래코드</th>
+          <th class="w-14">APID</th>
+          <th class="w-[34ch]">GID</th>
+          <th class="w-[15ch]">인터페이스</th>
+          {#if col1 > ""} <th class="w-[10ch]">{col1}</th>{/if}
+          <th class="w-[4rem]">응답크기</th>
           <th>응답데이터</th>
-          <th>port</th>
-          <th>APID</th>
-          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -243,7 +234,7 @@
               class={row.sflag}
               onclick={(e) => {
                 pidx = i;
-                pid = row.pkey;
+                // pid = row.pkey;
               }}
               ondblclick={(e) => {
                 vid = "block";
@@ -259,19 +250,21 @@
                   bind:checked={row.chk}
                 /></td
               >
+              {#if conds.tcode == '%'}<td>{row.tid}</td>{/if}
               <td><strong><em>{row.pkey}</em></strong></td>
-              <td title={row.송신시간}>{row.송신시간.slice(0, -5)}</td>
+              <td title={row.송신시간+' - '+ row.rtime}>{row.송신시간.slice(0, -5)}</td>
               <td class="text-right">{row.소요시간}</td>
-              <td>{row.method === null ? "" : row.method}</td>
+              <td >{row.method === null ? "" : row.method}</td>
               <td class="text-left">{row.uri}</td>
-              <td>{row.status}</td>
-              <td class="text-right">{row.수신크기.toLocaleString("ko-KR")}</td>
-              <td class="text-left"
-                >{row.수신데이터 === null ? "" : row.수신데이터}</td
-              >
-              <td>{row.dstport}</td>
+              <td >{row.status}</td>
+              <td>{row.tran_cd}</td>
               <td>{row.appid}</td>
-              {#if row.col1}<td class="w-16">{row.col1}</td>{/if}
+              <td title={row.org_glbl_id}>{row.glbl_id}</td>
+              <td>{row.intf_id}</td>
+              {#if col1 > ''}<td >{RSP_RST_DSCD[row.col1]}</td>{/if}
+              <td class="text-right w-10">{row.수신크기.toLocaleString("ko-KR")}</td>
+              <td class="text-left "
+                >{row.수신데이터 === null ? "" : row.수신데이터}</td>
             </tr>
           {/each}
         {:catch err}
@@ -281,4 +274,6 @@
     </table>
   </div>
 </div>
+{#if vid === 'block'}
 <DetailTR bind:vid {pid} {parr} bind:pidx />
+{/if}

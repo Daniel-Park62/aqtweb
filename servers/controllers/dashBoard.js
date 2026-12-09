@@ -11,6 +11,14 @@ router.get('/list/:appid', function (req, res, next) {
   
 });
 
+router.post('/list', function (req, res, next) {
+
+  trDao.listVtrx(req.body)
+    .then(rows => res.json(rows) )
+    .catch((e) => {  return next(e) }) ;
+  
+});
+
 router.get('/summary', async function (req, res, next) {
   trDao.summary()
     .then(rows => res.json(rows) )

@@ -1,7 +1,8 @@
 <script>
-	let { showModal = $bindable(), showcls = true, wd, hd, children } = $props();
+	let { showModal = $bindable(false), show = $bindable(false), showcls = true, clsv = "", wd, hd, children } = $props();
 	let dialog; // reference to the dialog element
 	let pdiv; // reference to the content div
+	
 	// Use $effect to respond to state changes and call native dialog methods
 	$effect(() => {
 		if (dialog && wd) {
@@ -14,7 +15,9 @@
 
 		if (showModal) {
 			dialog.showModal();
-		} else {
+		} else if (show) {
+			dialog.show();
+		}else {
 			dialog.close();
 		}
 	});
@@ -23,9 +26,9 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <dialog
-	class="w-[96%] max-h-dvh border rounded-lg p-1 pt-2 "
+	class="max-w-[96%] max-h-dvh border rounded-lg p-1 pt-2 z-40 {clsv}"
 	bind:this={dialog}
-	onclose={() => (showModal = false)}
+	onclose={() => {showModal = false; show = false}}
 >
 {#if showcls}
 		<svg class="cursor-pointer absolute size-[24px] stroke-white fill-red-500 top-[-1px] right-0 z-10" 
@@ -51,4 +54,7 @@
 		background: rgba(0, 0, 0, 0.3);
 		pointer-events: none;
 	}
+	/* .centerp {
+		@apply top-5/2 left-5/2 -translate-x-1/2 -translate-y-1/2 ;
+	} */
 </style>

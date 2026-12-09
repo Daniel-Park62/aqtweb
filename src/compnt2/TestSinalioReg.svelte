@@ -56,11 +56,26 @@
     //////////////////////////////////////////////////////////////////////////////////////////////
     // 컴포넌트 마운트 시 초기 데이터 로드
     onMount(async () => {
-        // await searchProjects();
+        await searchProjects();
         await searchJobs();
 
         loadFlag = true;
     });
+    //////////////////////////////////////////////////////////////////////////////////////////////
+    function getToday() {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    }
+
+    function toISODateString(dateValue) {
+        if (!dateValue) return '';
+        const d = new Date(dateValue);
+        if (isNaN(d.getTime())) return '';
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
     //////////////////////////////////////////////////////////////////////////////////////////////
     // 상단 프로젝트 목록 조회
     async function searchProjects() {
@@ -162,6 +177,7 @@
         fieldList = [];
 
         await searchFieldsData(msg);
+        handleDataSearchTrigger();
     }
     /////////////////////////////////////////////
     // 상단 시나리오 추가
@@ -176,9 +192,9 @@
             SIO_OWNER: "",
             SIO_ACTOR: "",
             SIO_REQID: "",
-            SIO_ESTTM: "",
+            SIO_ESTTM: "0",
             SIO_EXEPHASE: "",
-            SIO_LASTRDT: "",
+            SIO_LASTRDT: getToday(),
             SIO_DESC: "",
             isChecked: true,
             status: "N", // New
@@ -230,6 +246,7 @@
         // 유효성 검사 (행 번호 포함)
         const errorRows = [];
 
+
         messages.forEach((m, index) => {
             if (m.isChecked) {
                 if (!m.SIO_ID) {
@@ -240,7 +257,7 @@
 
         if (errorRows.length > 0) {
             alert(
-                `${errorRows.join(", ")} 행에 시나리오ID는 필수 입력입니다.\n시나리오ID를 입력하세요.`,
+                `${errorRows.join(", ")} 행에 시나리오ID, 예상시간, 실행일자는 필수 입력입니다.`,
             );
 
             return;
@@ -843,7 +860,7 @@
                             >수행단계(차수)</th
                         >
                         <th
-                            class="text-center"
+                            class="text-center hidden"
                             style="width: 100px; min-width: 100px;">실행일자</th
                         >
                         <th
@@ -951,15 +968,15 @@
                                 }}
                             >
                             </td>
-                            <td
-                                class="text-center"
-                                contenteditable="true"
-                                bind:textContent={msg.SIO_LASTRDT}
-                                on:input={() => {
-                                    handleMessageChange(msg);
-                                    msg.isChecked = true;
-                                }}
-                            >
+                            <td class="text-center hidden">
+                                <input
+                                  type="date"
+                                  value={toISODateString(msg.SIO_LASTRDT)}
+                                  on:input={(e) => {
+                                    msg.SIO_LASTRDT = e.target.value;
+                                  }}
+                                  on:click|stopPropagation
+                                />
                             </td>
                             <td
                                 class="text-left"
@@ -999,6 +1016,7 @@
                             </h3>
                         </div>
                         <div class="flex gap-2 ml-10">
+                        <!-- 
                             <select
                                 bind:value={selectedJob}
                                 bind:this={jobSelectElement}
@@ -1006,11 +1024,11 @@
                             >
                                 <option value="">업무 선택</option>
                                 {#each jobs as job}
-                                    <option value={job.APP_ID}
-                                        >{job.APPNM}</option
+                                    <option value={job.APP_ID}>{job.APPNM}</option
                                     >
                                 {/each}
                             </select>
+                        -->
                             <input
                                 type="text"
                                 bind:value={searchTCaseKeyword}
@@ -1046,8 +1064,8 @@
                                     >
                                     <th class="text-center hidden">업무ID</th>
                                     <th class="text-center hidden">업무명</th>
-                                    <th class="text-center hidden"
-                                        >테스트케이스ID</th
+                                    <th class="text-center"
+                                        >테스트ID</th
                                     >
                                     <th
                                         class="text-center"
@@ -1121,8 +1139,8 @@
                                         <td class="text-center hidden">
                                             {row.APPNM}
                                         </td>
-                                        <td class="text-center hidden">
-                                            {row.TC_PKEY}
+                                        <td class="text-center">
+                                            {row.TC_ID}
                                         </td>
                                         <td class="text-left">
                                             {row.TC_NAME}
@@ -1134,12 +1152,12 @@
                                             {row.SITC_ID}
                                         </td>
                                         <td class="text-center">
-                                            {#if row.TC_GUBUN === "0"}
-                                                단위테스트
-                                            {:else if row.TC_GUBUN === "1"}
-                                                통합테스트
+                                            {#if row.TC_GUBUN === "1"}
+                                                단위
                                             {:else if row.TC_GUBUN === "2"}
-                                                성능테스트
+                                                통합
+                                            {:else if row.TC_GUBUN === "3"}
+                                                성능
                                             {:else}
                                                 기타
                                             {/if}
@@ -1239,7 +1257,7 @@
                                 <th class="text-center hidden"
                                     >시나리오테스트케이스ID</th
                                 >
-                                <th class="text-center">테스트케이스ID</th>
+                                <th class="text-center">테스트ID</th>
                                 <th
                                     class="text-center"
                                     style="width: 200px; min-width: 200px;"
@@ -1306,12 +1324,12 @@
                                         />
                                     </td>
                                     <td class="text-center">
-                                        {#if field.TC_GUBUN === "0"}
-                                            단위테스트
-                                        {:else if field.TC_GUBUN === "1"}
-                                            통합테스트
+                                        {#if field.TC_GUBUN === "1"}
+                                            단위
                                         {:else if field.TC_GUBUN === "2"}
-                                            성능테스트
+                                            통합
+                                        {:else if field.TC_GUBUN === "3"}
+                                            성능
                                         {/if}
                                     </td>
                                     <td class="text-center">

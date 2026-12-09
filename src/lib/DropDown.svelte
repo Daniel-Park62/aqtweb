@@ -1,6 +1,6 @@
 <script>
 
-  let { label = "메뉴", items = [], onSelect  } = $props();
+  let { label = "메뉴", items = [], onSelect, userLvl = 3  } = $props();
   // let isOpen = $state(false);
 
   function handleSelect(component) {
@@ -17,7 +17,7 @@
     <ul class="menu bg-gray-800 hidden group-hover:block">
       {#each items as item}
         <li>
-          <button class="text-gray-100 hover:bg-gray-500 hover:font-bold" onclick={() => handleSelect(item)}>
+          <button disabled={ userLvl < (item?.viewp ?? 0)  }  class="text-gray-100 hover:bg-gray-500 hover:font-bold" onclick={() => handleSelect(item)}>
             {item.nm}
           </button>
         </li>
@@ -33,7 +33,7 @@
   }
 
   .dropdown > button {
-    @apply  bg-gray-800 text-gray-100 hover:text-white  font-semibold py-2 px-2 
+    @apply  bg-gray-800 text-gray-100 hover:text-white text-[12px] font-semibold py-2 px-2 
              border border-gray-700 rounded shadow min-w-28 ;
   }
 
@@ -56,6 +56,7 @@
     background: none;
     cursor: pointer;
     white-space: nowrap;
+    font-size : 12px;
   }
 
 </style>

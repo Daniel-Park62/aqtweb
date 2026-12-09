@@ -1,4 +1,6 @@
 <script>
+	import { aqtConfig  } from "./lib/Common.svelte";
+
 	import "./app.css";
 	import DropDown from "./lib/DropDown.svelte";
 	import ByTcode from "./components/ByTcode.svelte";
@@ -10,15 +12,14 @@
 	import TexecJob from "./components/TexecJob.svelte";
 	import TexecJob3 from "./components/TexecJob3.svelte";
 	import LoginComp from "./components/LoginComp.svelte";
-	import { isLogged } from "./aqtstore";
+	import { isLogged,LOGLEVEL } from "./aqtstore";
 	import RegService from "./components/RegService.svelte";
 	import RegUser from "./components/RegUser.svelte";
 	import RegConfig from "./components/RegConfig.svelte";
-	import CompareList from "./components/CompareList.svelte";
+	// import CompareList from "./components/CompareList.svelte";
 	import Tloaddata from "./components/Tloaddata.svelte";
 	import RegMockSvr from "./components/RegMockSvr.svelte";
 	import RegProg from "./components/RegProg.svelte";
-	import { aqtConfig } from "./lib/Common.svelte";
 	
 	// compnt2 
 	import CommHeader from "./compnt2/CommHeader.svelte";
@@ -32,13 +33,15 @@
 	import TestSinalioReg from "./compnt2/TestSinalioReg.svelte";
 	import TestSinalioSearch from "./compnt2/TestSinalioSearch.svelte";
   import DashBoard2 from "./compnt2/DashBoard2.svelte";
-	
+    import IntfFunc from "./components/IntfFunc.svelte";
+    import CompareList2 from "./components/CompareList2.svelte";
+
 	const mdata = [
 	  { title:"기준정보관리",	
 	   items : [
 				{ nm: "기본정보관리",  cnm: RegConfig },
 				{ nm: "App 등록",  cnm: RegApp },
-				{ nm: "사용자 등록",  cnm: RegUser },
+				{ nm: "사용자 등록",  cnm: RegUser,viewp:LOGLEVEL.ADMIN },
 				{ nm: "서비스 등록",  cnm: RegService },
 				{ nm: "프로그램 등록",  cnm: RegProg },
 				]},
@@ -75,8 +78,8 @@
 	  { title:"테스트관리",	
 	   items : [
 				{ nm: "테스트등록/전문생성",  cnm: RegTcode },
-				{ nm: "테스트 실행",  cnm: TexecJob },
-				{ nm: "실시간 테스트",  cnm: TexecJob3 },
+				{ nm: "테스트 실행",  cnm: TexecJob , viewp:LOGLEVEL.USER2},
+				{ nm: "실시간 테스트",  cnm: TexecJob3 , viewp:LOGLEVEL.ADMIN},
 				{ nm: "가상서버 관리",  cnm: RegMockSvr },
 				{ nm: "원본현황",  cnm: Tloaddata },
 				// { nm: "itest",  cnm: Itest },
@@ -86,36 +89,37 @@
 				{ nm: "총괄 현황",  cnm: DashBoard },
 				{ nm: "테스트별 수행현황",  cnm: ByTcode },
 				{ nm: "업무별 수행현황",  cnm: ByTask },
-				{ nm: "수행결과원본비교",  cnm: CompareList },
+				{ nm: "수행결과원본비교",  cnm: CompareList2 },
 				{ nm: "전문상세검색",  cnm: TrList },
+				{ nm: "인터페이스별현황",  cnm: IntfFunc },
 		]},
 	];
-	let boxChecked = $state(false);
-	const aqthome = { nm: "대쉬보드",  cnm: DashBoard2 };
-	let selected = $state( aqthome);
+	let aqthome = { nm: "인터페이스별현황",  cnm: IntfFunc } ;
+	let selected = $state( aqthome );
+	let msgb=$state('Welcome') ;
+	if (aqtConfig.curjobid) {
+		mdata[6].items.push({nm:aqtConfig.menunm, cnm:IntfFunc, jobid:aqtConfig.curjobid}) ;
+		aqthome = {nm:aqtConfig.menunm, cnm:IntfFunc, jobid:aqtConfig.curjobid} ;
+	}
+	
 	function select_item(item) {
 		selected = item;
+		setMsg(selected.nm);
 		// console.log(selected) ;
 	}
 
- let openDropdownIndex = $state(-1);
-/* 
- function toggleDropdown(index) {
-			if (index >= 0 && openDropdownIndex === index) {
-					openDropdownIndex = -1; // 이미 열려있으면 닫기
-			} else {
-					openDropdownIndex = index; // 아니면 해당 드롭다운 열기
-			}
+	function selected_admin() {
+		selected = $isLogged === LOGLEVEL.USER1 ? aqthome : { nm: "대쉬보드",  cnm: DashBoard2 } ;
 	}
-	function closeDropdown(event) {
-      if (!event.target.closest('.menubar')) {
-          openDropdownIndex = -1;
-      }
-  } */
+
+	function setMsg(msg) {
+			msgb = msg;
+	}
+	
 </script>
 <svelte:head>
 	{#if $isLogged}
-    <title>AQT3 - {selected.nm}</title>
+    <title>AQT3 - {selected.nm} </title>
 	{:else}
 		<title>AQT3 - Login</title>
 	{/if}
@@ -123,12 +127,12 @@
 
 <!-- <svelte:window onclick={closeDropdown} /> -->
 {#if !$isLogged}
-	<LoginComp></LoginComp>
+	<LoginComp onAction={selected_admin}></LoginComp>
 {:else}
 	<dev class="container">
 		<div class="flex m-1 items-center ">
 			<img class='pt-2 h-14 mr-12 cursor-pointer' onclick={() => selected = aqthome}
-			     src="/images/Logo.png" alt="" />
+			     src="/images/Logo.png" alt="H" />
 			<nav class="bg-gray-800 p-1 m-1" >
 				<div class="menubar flex space-x-8">
 					{#each mdata as mitem,i}
@@ -137,7 +141,7 @@
 						items={mitem.items}
 						// isOpen={openDropdownIndex === i}
 						onSelect={select_item}
-						// toggle={() => toggleDropdown(i)}
+						userLvl={$isLogged}
 					/>
 					{/each}
 				</div>
@@ -152,16 +156,20 @@
 
 		<div spellcheck="false" class=" shadow-lg mt-1 flex-1 flex flex-col justify-stretch box-border rounded">
 			<!-- <svelte:component this={selected.cnm} class="self-start"/> -->
-			<selected.cnm></selected.cnm>
+			 {#key selected}
+			<selected.cnm curjobid={selected.jobid} setMsg={setMsg}></selected.cnm>
+			{/key}
 		</div>
+		<div class="flex-none h-[12px] overflow-hidden mb-0 pb-0 mt-auto font-thin text-[10px] text-yellow-300 text-left">{msgb}</div>
 	</dev>
 {/if}
 
 <style>
 	.container {
 		font-family: "맑은 고딕", "Lato", "Nanum Barun Gothic", "sans-serif";
+		font-size: 14px;
 		text-align: center;
-		padding: 0;
+		padding: 0px;
 		width: 100%;
 		height: 100%;
 		margin: 0 5;

@@ -17,8 +17,15 @@ export default {
     return await aqtdb.query({dateStrings: true,sql:sql});
   },
 
-  listVtrx: async (parms) => {
-    const sql = mapper.getStatement(NSPACE, 'vtrxlist_sel',parms);
+  listVtrx: async (parms) => { 
+    // const sql = mapper.getStatement(NSPACE, 'vtrxlist_sel',parms);
+    let conds = 'where data_cnt != 0 ';
+    if (parms.sio_id > '') conds += ` and tcode in (select tc_id from aqt_scenariotestcase_tb where sio_id = '${parms.sio_id}')`;
+    if (parms.apps > '') conds += ` and appid rlike '${parms.apps}'`;
+    const sql = `SELECT tcode, type, lvl, desc1, tdate, endDate, 
+        tdir, tuser, thost, tport, encval, appid, svc_cnt, fsvc_cnt, 
+        data_cnt, scnt, fcnt, spct, tot_svccnt 
+    FROM vtrxlist  ${conds}  order by scnt desc, tdate desc`;
     return await aqtdb.query(sql);
   },
   summary: async () => {
@@ -53,7 +60,7 @@ export default {
   },
   async findToFile(parms) {
     let senc = '' ;
-    let db_tmpdir = '/tmp'
+    let db_tmpdir = '/DB/tmp' ;
   await aqtdb.query(`select case encval when 'euc-kr' then 'charset euckr' else '' end encval,
                            variable_value from vtcase, information_schema.global_variables 
                      where variable_name = 'tmpdir' AND tcode = ? limit 1`,[parms.tcode])
@@ -70,10 +77,10 @@ export default {
   if (parms.rcode) etcond += ` and (t.rcode = '${parms.rcode}') ` ;
   if (parms.cond) etcond += ` and (${parms.cond}) ` ;
 
-  const str_qry = ` SELECT t.tcode, t.uri URI, t.stime 송신시간, t.rtime 수신시간, t.svctime 소요시간, t.rcode 응답코드, 
-        REGEXP_REPLACE(cast(t.sdata as char(200) ${senc} ),'[\0\r\n]',' ') 송신데이터, 
-        REGEXP_REPLACE(CAST( t.rdata AS CHAR(200) ${senc} ),'[\0\r\n]',' ') 수신,   
-        REGEXP_REPLACE(CAST( ifnull(B.rdata,'') AS CHAR(200) ${senc} ),'[\0\r\n]',' ') 원수신  
+  const str_qry = `SELECT t.tcode, t.uri URI, t.stime 송신시간, t.rtime 수신시간, t.svctime 소요시간, t.rcode 응답코드, 
+        REGEXP_REPLACE(substr(t.sdata,1,700 ),'[\\0\\r\\n]',' ') 송신데이터, 
+        REGEXP_REPLACE(substr(t.rdata ,1,700  ),'[\\0\\r\\n]',' ') 수신,   
+        REGEXP_REPLACE(case encval when 'euc-kr' then convert( substr(b.rdata,1,700) using euckr) else convert(substr(b.rdata,1,200) using utf8mb4)  end,'[\0\r\n]',' ') 원수신  
         FROM vtcppacket t left JOIN tloaddata B ON (t.cmpid = B.pkey)  
         WHERE t.tcode = ? and t.appid rlike ? ${etcond}
          INTO OUTFILE ? 

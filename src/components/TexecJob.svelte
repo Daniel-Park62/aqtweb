@@ -2,8 +2,8 @@
 /** 
 * 테스트 작업 등록
 */
-  import { onMount, getContext } from "svelte";
-  import { userid } from "../aqtstore";
+  import { onMount } from "svelte";
+  import { userid,LOGLEVEL,sortdata } from "../aqtstore";
   
   import RegExeProg from "../lib/RegExeProg.svelte";
     // import res from "express/lib/response";
@@ -50,7 +50,7 @@
         jobkind: 9, dbskip: "0", limits: "", etc: "", in_file: "",
         reqstartDt: new Date().toLocaleString("lt"),
         reqstartDt2: new Date().toLocaleString("lt"),
-        msg: "", exectype: 0, tnum: 1, repnum: 1, reqnum: 0,
+        msg: "", exectype: 0, tnum: 1, repnum: 1, reqnum: 0, jobg:"0",
         thost: "", tport: 0,
       };
     }
@@ -100,7 +100,7 @@
         let rmsg = await res.json();
         alert(rmsg.message);
         if (res.ok) {
-          setTimeout(getdata, 2000);
+          setTimeout(getdata, 0);
         }
       })
       .catch((err) => {
@@ -167,10 +167,12 @@
           rdata[ii].startDt = rw.startDt;
           rdata[ii].endDt = rw.endDt;
         }
-        const [hh,mm,ss] = rw.elapsed.split(':').map(Number);
+        const [hh,mm,ss] = rw.elapsed ? rw.elapsed.split(':').map(Number) : [0,0,0];
         rw.elaps = hh * 3600 + mm * 60 + ss ;
-        const elm = document.getElementById(rw.pkey);
+        const elm = document.getElementById('x'+ rw.pkey);
         if (elm && rw.resultstat === 2) {
+
+          elm.previousElementSibling.innerHTML = rw.elapsed ;
           elm.setAttribute(
             "title",
             "총: " +
@@ -182,10 +184,9 @@
                     <p>${rw.ccnt.toLocaleString("ko-KR")}건 수행됨</p>
                     <img class='mx-4 my-0 h-6 animate-bounce' src="/images/horse.gif" />
                     <p class='text-blue-700'>&nbsp;${rw.tcnt ? ((rw.ccnt / rw.tcnt) * 100).toFixed(2) : 0}% 완료</p> `;
-          elm.previousElementSibling.innerHTML = rw.elapsed ;
-        } else elm.previousElementSibling.innerHTML = `${rw.ccnt.toLocaleString("ko-KR")} 건 수행됨` ;
+        } ; //else elm.previousElementSibling.innerHTML = `${rw.ccnt.toLocaleString("ko-KR")} 건 수행됨` ;
       }
-      // if (ring.length === 0)  setTimeout(getdata,0) ;
+      // if (ring.length > 0)  rdata = rdata ;
 
     }
     socket.onerror = function(error) {
@@ -195,13 +196,16 @@
   }
 
   let selected;
-
+// 시나리오목록으로 변경 2026/07/27
   onMount(() => {
     getdata();
     (async () => {
       tcodelist = [];
-      const res = await fetch("/tmaster/tsellist/" + $userid);
+      const res = await fetch("/testSinalio/message/list");
+      // const res = await fetch("/tmaster/tsellist/" + $userid);
       const tlist = await res.json();
+      tcodelist = tlist.map( r => ({tcode:r.SIO_ID, name:r.SIO_NM } )) ;
+/* 
       tcodelist = tlist.filter( r => (r.lvl != 0 && r.endDate == null )) ;
       const selEl = document.getElementById("tcode");
       selEl.addEventListener("change", (e) => {
@@ -212,6 +216,7 @@
           curRow.tport = fcode.tport;
         }
       });
+ */
     })() ;
     return geting() ;
 
@@ -222,23 +227,23 @@
   <div class="headpan">
     <span>[ ▼ 전문송신이력 ] 조회선택▶</span>
     <div class="flex border border-gray-500 mx-2 p-1 rounded" >
-      <span class="rlabel" ><input type="radio" name="drone" bind:group={qselected} value={1} /> 실행대기</span >
-      <span class="rlabel" ><input type="radio" name="drone" bind:group={qselected} value={2} /> 실행중</span >
-      <span class="rlabel" ><input type="radio" name="drone" bind:group={qselected} value={9} /> 작업완료</span >
-      <span class="rlabel" ><input type="radio" name="drone" bind:group={qselected} value={4} /> 모두보기</span >
+      <span class="mx-1" ><input type="radio" name="drone" bind:group={qselected} value={1} /> 실행대기</span >
+      <span class="mx-1" ><input type="radio" name="drone" bind:group={qselected} value={2} /> 실행중</span >
+      <span class="mx-1" ><input type="radio" name="drone" bind:group={qselected} value={9} /> 작업완료</span >
+      <span class="mx-1" ><input type="radio" name="drone" bind:group={qselected} value={4} /> 모두보기</span >
     </div>
     <button onclick={getdata}>조회</button>
   </div>
 
-  <div class="min-h-[calc(100%-378px)] overflow-auto grow">
+  <div class="flex-[1_1_400px] overflow-auto ">
     <table class="w-[98%]">
       <thead>
         <tr>
-          <th>Job No</th>      
-          <th>테스트ID</th>
+          <th class="cursor-pointer" id="pkey" onclick={(e) => rdata.sort(sortdata(e))}>Job No</th>      
+          <th class="cursor-pointer" id="tcode" onclick={(e) => rdata.sort(sortdata(e))}>테스트ID</th>
           <th>Description</th>
           <th>작업개수</th>
-          <th>작업요청일시</th>
+          <th class="cursor-pointer" id="reqstartDt2" onclick={(e) => rdata.sort(sortdata(e))}>작업요청일시</th>
           <th>상태</th>
           <th>작업시간</th>
           <th>소요시간</th>
@@ -265,7 +270,7 @@
                 <td class="startDt">{(row.startDt ? row.startDt:"") + " ~ " + (row.endDt ?  row.endDt :"") }</td>
                 <td >{row.elapsed ? row.elapsed : ''}</td>
                 {#if row.resultstat === 2}
-                  <td id={row.pkey} class="flex w-90 align-top"
+                  <td id={'x'+ row.pkey} class="flex w-90 align-top"
                     title={"총: " + row.tcnt.toLocaleString("ko-KR") + " 건"}
                   >
                     <p>{row.ccnt.toLocaleString("ko-KR")}건 수행됨</p>
@@ -280,7 +285,7 @@
                     </p>
                   </td>
                 {:else}
-                  <td class="text-start max-w-[20%]"
+                  <td id={'x'+ row.pkey} class="text-start max-w-[20%]"
                     >{row.msg ? row.msg.split("\n")[0] : ""}</td
                   >
                 {/if}
@@ -306,76 +311,66 @@
     <button disabled={!curRow.pkey} onclick={()=>{ showModal = true; }}>선후행프로그램선택</button>
   </div>
   <div class="m-1 p-2 shadow border-zinc-500 items flex-none {curRow.pkey ? '': 'bg-slate-200'}">
-    <div class="item text-right">테스트ID:</div>
-    <!-- <input class="item in_value" maxlength=10 style="width:200px"
-          pattern="[A-Z0-9]{(3, 6)}"
-          bind:value={curRow.tcode}
-        /> -->
-    <select id="tcode" class="item in_value" bind:value={curRow.tcode}>
+    <div class="text-right font-semibold">테스트ID:</div>
+    <select id="tcode" class="in_value" bind:value={curRow.tcode}>
       {#each tcodelist as t}
         <option value={t.tcode}>{t.tcode + " : " + t.name}</option>
       {/each}
     </select>
 
-    <div class="item text-right">Description:</div>
+    <div class="text-right font-semibold">Description:</div>
     <input
-      class="item in_value caret-pink-500 col-start-4 col-span-3"
+      class="in_value caret-pink-500 "
       bind:value={curRow.tdesc}
     />
-    <div class="item text-right">작업개수:</div>
-    <input class="item in_value" type="number" bind:value={curRow.tnum} />
-    <div class="item text-right ">선행JobId: </div>
-    <input class="item in_value"  type="number"  bind:value={curRow.ppkey} />
-   
-    <div class="item text-right">수행결과:</div>
-    <div class="item in_value flex items-center">
-      <span class="px-2"
-        ><input
-          type="radio"
-          name="dbskip"
-          value={"0"}
-          bind:group={curRow.dbskip}
-        /> 저장함</span
-      >
-      <span class="px-2"
-        ><input
-          type="radio"
-          name="dbskip"
-          value={"1"}
-          bind:group={curRow.dbskip}
-        /> 저장않함</span
-      >
-    </div>
-    <div class="item text-right">작업방법:</div>
-    <div class="item in_value flex items-center">
-      <span class="px-2"><input type="radio" name="exec" value={0} bind:group={curRow.exectype} /> 즉시실행</span >
-      <span class="px-2"><input type="radio" name="exec" value={1} bind:group={curRow.exectype} /> 원본송신간격</span >
+
+    <div class="text-right font-semibold">작업종류:</div>
+    <div class="in_value flex items-center justify-center">
+      <span class="px-2"><input type="radio" name="jobg" value={"0"} bind:group={curRow.jobg} /> 일반</span >
+      <span class="px-2"><input type="radio" name="jobg" value={"1"} bind:group={curRow.jobg} /> TOBE</span >
+      <span class="px-2"><input type="radio" name="jobg" value={"2"} bind:group={curRow.jobg} /> ASIS</span >
     </div>
 
-    <div class="item text-right">송신간격(ms):</div>
-    <input class="item in_value" type="number" bind:value={curRow.reqnum} />
-    <span class="text-right">Host:</span>
-    <input id="thost" class="item in_value" bind:value={curRow.thost} />
-    <span class="text-right">Port:</span>
-    <input class="item in_value" type="number" bind:value={curRow.tport} />
-    <div class="item text-right">작업요청일시:</div>
-    <input
-      class="item in_value"
-      type="datetime-local"
-      bind:value={curRow.reqstartDt}
-    />
+    <div class="text-right font-semibold">작업개수:</div>
+    <input class="in_value" type="number" bind:value={curRow.tnum} />
+    <div class="text-right font-semibold">ASIS JobId: </div>
+    <input title="비교대상 ASIS 작업ID가 다를경우 JOB Id 입력" class="in_value"  type="number"  bind:value={curRow.ppkey} />
    
-    <div class="item text-right">반복횟수:</div>
-    <input class="item in_value" type="number" bind:value={curRow.repnum} />
-    <div class="item text-right">대상선택조건:</div>
-    <input class="item in_value col-span-3" bind:value={curRow.etc} />
-    <div class="item text-right">처리건수:</div>
-    <input class="item in_value col-span-3" bind:value={curRow.limits} />
+    <div class="text-right font-semibold">수행결과:</div>
+    <div class="flex items-baseline">
+      <div class="in_value flex items-center">
+        <span class="px-2" ><input type="radio" name="dbskip" value={"0"} bind:group={curRow.dbskip} /> 저장함</span >
+        <span class="px-2" ><input type="radio" name="dbskip" value={"1"} bind:group={curRow.dbskip} /> 저장않함</span >
+      </div>
+      <div class="text-right ml-auto h-full mr-1 font-semibold">작업방법: </div>
+      <div class="in_value flex items-center">
+        <span class="px-2"><input type="radio" name="exec" value={0} bind:group={curRow.exectype} /> 즉시실행</span >
+        <span class="px-2"><input type="radio" name="exec" value={1} bind:group={curRow.exectype} /> 원본송신간격</span >
+      </div>
+    </div>
 
-    <div class="item text-right">작업메세지:</div>
+    <div class="text-right font-semibold">작업요청일시:</div>
+    <input class="in_value" type="datetime-local" bind:value={curRow.reqstartDt} />
+
+    <div class="text-right font-semibold">송신간격(ms):</div>
+    <input class="in_value" type="number" bind:value={curRow.reqnum} />
+
+    <div class="text-right font-semibold">HOST-Port:</div>
+    <div class="flex">
+      <input class="in_value" bind:value={curRow.thost} />
+      <input class="in_value w-[6rem] ml-1" type="number" bind:value={curRow.tport} />
+    </div>
+    <div class="text-right font-semibold">대상선택조건:</div>
+    <input class="in_value " bind:value={curRow.etc} />
+    <div class="text-right font-semibold">처리건수:</div>
+    <input class="in_value " bind:value={curRow.limits} />
+    <div class="text-right font-semibold">반복횟수:</div>
+    <input class="in_value" type="number" bind:value={curRow.repnum} />
+
+    <div class="text-right self-start font-semibold">작업메세지:</div>
     <textarea
       readonly
-      class="item in_value col-span-7 h-20 mb-0"
+      class="in_value col-span-7 h-20 mb-0"
       bind:value={curRow.msg}
 ></textarea>
   </div>
@@ -383,32 +378,16 @@
 <RegExeProg bind:showModal={showModal} pkey={curRow.pkey} />
 
 <style>
-  /* .main {
-    max-height: 100%;
-    overflow: auto;
-  } */
- 
-  .rlabel {
-    margin: 0px 5px;
-    font-size: 0.9em;
-  }
-  .items {
-    display: grid;
-    grid-template-columns: repeat(3, 7rem auto) 7rem 5rem;
-    gap: 3px 10px;
-    align-items: baseline ;
-    align-content: start;
-    margin: 5px;
-  }
 
-  .item {
-    vertical-align: text-bottom;
+   .items {
+    @apply grid grid-cols-[7rem_20rem_7rem_auto_7rem_18rem_7rem_5rem] 
+    gap-[3px_10px] items-baseline content-start m-[5px] text-[12px] align-text-top 
   }
-
   .in_value:not(textarea) {
-    border: 1px solid silver;
+    @apply border border-[#C0C0C0] rounded-[5px] h-[2.2em]
+    /* border: 1px solid silver;
     border-radius: 5px;
-    height: 2.2em;
+    height: 2.2em; */
   }
 
 </style>

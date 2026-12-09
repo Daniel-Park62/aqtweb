@@ -1,7 +1,8 @@
 <script>
   import { onMount } from "svelte";
   import * as tconfig from "../reqlib/tconfig"
-  
+  import { isLogged ,LOGLEVEL} from "../aqtstore.js";
+  import { getColInfo } from "../lib/Common.svelte";
   let curRow = $state({});
 
   onMount(async () => {
@@ -21,23 +22,23 @@
     <textarea rows="2"  bind:value={curRow.diffc}></textarea>
   </div>
   <div class="m-2">
-    <button onclick={() => tconfig.updateConfig(curRow)}>저장</button>
+    <button disabled={$isLogged < LOGLEVEL.ADMIN}  onclick={() => tconfig.updateConfig(curRow)}>저장</button>
   </div>
   <hr />
   <div class="items">
     <div class="item in_label "> 가상칼럼1: </div>
-    <div class="item grp" >
+    <div title={getColInfo()} class="item grp" >
       <input class="item in_value" style="float:left" bind:value={curRow.col1} />
       <input class="item in_value"  bind:value={curRow.col1type} />
       <input class="item in_value"  bind:value={curRow.expr1} />
-      <button class="item" onclick={() => tconfig.altercol1(curRow)}>적용</button>
+      <button disabled={$isLogged < LOGLEVEL.ADMIN}  class="item" onclick={() => tconfig.altercol1(curRow)}>적용</button>
     </div>
     <div class="item in_label "> 가상칼럼2: </div>
-    <div class="item grp" >
+    <div title={getColInfo()} class="item grp" >
       <input class="item in_value" style="float:left" bind:value={curRow.col2} />
       <input class="item in_value"  bind:value={curRow.col2type} />
       <input class="item in_value"  bind:value={curRow.expr2} />
-      <button class="item" onclick={() => tconfig.altercol2(curRow)}>적용</button>
+      <button disabled={$isLogged < LOGLEVEL.ADMIN}  class="item" onclick={() => tconfig.altercol2(curRow)}>적용</button>
     </div>
   </div>
   <hr />
